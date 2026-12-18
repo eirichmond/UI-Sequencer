@@ -111,6 +111,7 @@ export const App: React.FC = () => {
               project={previewProject}
               mode={previewMode}
               sequenceIndex={selectedSequenceIndex({ project: previewProject, selectedSequenceId: state.selectedSequenceId })}
+              selectedActionId={state.selectedActionId}
               onModeChange={state.setPreviewMode}
               runToken={runToken}
             />

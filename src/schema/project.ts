@@ -8,33 +8,44 @@ import { z } from 'zod';
 export const easingSchema = z.enum(['ease-in-out', 'ease-out', 'spring']);
 export const cameraTimingSchema = z.enum(['start', 'spread', 'end']);
 
-export const cameraMoveSchema = z.discriminatedUnion('mode', [
-  z.object({ mode: z.literal('hold') }),
-  z.object({
-    mode: z.literal('zoom-to'),
-    zoomPercent: z.number().min(100).max(400),
-    anchor: z.enum(['target', 'cursor', 'point']),
-    point: z.object({ x: z.number(), y: z.number() }).optional(),
-    align: z.enum(['centre', 'top', 'top-left', 'left']),
-    paddingPx: z.number().min(0),
-    easing: easingSchema,
-    timing: cameraTimingSchema,
-  }),
-  z.object({
-    mode: z.literal('follow'),
-    follow: z.enum(['caret', 'cursor']),
-    zoomPercent: z.number().min(100).max(400).optional(),
-    deadZone: z.number().min(0).max(1),
-    smoothing: z.number().min(0).max(1),
-    lookAhead: z.boolean(),
-  }),
-  z.object({
-    mode: z.literal('reset'),
-    easing: easingSchema,
-    timing: cameraTimingSchema,
-  }),
-]);
+export const holdMoveSchema = z.object({ mode: z.literal('hold') });
+export const zoomToMoveSchema = z.object({
+  mode: z.literal('zoom-to'),
+  zoomPercent: z.number().min(100).max(400),
+  anchor: z.enum(['target', 'cursor', 'point']),
+  point: z.object({ x: z.number(), y: z.number() }).optional(),
+  align: z.enum(['centre', 'top', 'top-left', 'left']),
+  paddingPx: z.number().min(0),
+  easing: easingSchema,
+  timing: cameraTimingSchema,
+});
+export const followMoveSchema = z.object({
+  mode: z.literal('follow'),
+  follow: z.enum(['caret', 'cursor']),
+  zoomPercent: z.number().min(100).max(400).optional(),
+  deadZone: z.number().min(0).max(1),
+  smoothing: z.number().min(0).max(1),
+  lookAhead: z.boolean(),
+});
+export const resetMoveSchema = z.object({
+  mode: z.literal('reset'),
+  easing: easingSchema,
+  timing: cameraTimingSchema,
+});
+
+export const cameraMoveSchema = z.discriminatedUnion('mode', [holdMoveSchema, zoomToMoveSchema, followMoveSchema, resetMoveSchema]);
 export type CameraMove = z.infer<typeof cameraMoveSchema>;
+export type ZoomToMove = z.infer<typeof zoomToMoveSchema>;
+export type FollowMove = z.infer<typeof followMoveSchema>;
+export type ResetMove = z.infer<typeof resetMoveSchema>;
+
+/** Sensible starting values when you pick a camera mode in the editor. */
+export const DEFAULT_CAMERA_MOVES: { [K in CameraMove['mode']]: Extract<CameraMove, { mode: K }> } = {
+  hold: { mode: 'hold' },
+  'zoom-to': { mode: 'zoom-to', zoomPercent: 180, anchor: 'target', align: 'centre', paddingPx: 40, easing: 'ease-in-out', timing: 'spread' },
+  follow: { mode: 'follow', follow: 'caret', deadZone: 0.5, smoothing: 0.6, lookAhead: true },
+  reset: { mode: 'reset', easing: 'ease-in-out', timing: 'spread' },
+};
 
 export const actionSchema = z.object({
   id: z.string().min(1),

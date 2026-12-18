@@ -3,10 +3,10 @@
 Make screen-recording-style clips of Mac apps without recording a screen.
 Built with Remotion v4, Vite, React and TypeScript. See `PRD.md` for the full brief.
 
-**Status: phase 3 (typing + chat).** App and gesture registries, the AI chat
-app, cursor-move, click, type-text and chat-message gestures, the timing/weight
-engine with minimum-duration warnings, handles and a blinking caret. Camera and
-Simple mode come next.
+**Status: phase 4 (camera).** App and gesture registries, the AI chat app,
+cursor-move, click, type-text, chat-message and camera gestures, the timing/weight
+engine, handles, a blinking caret, and the camera (zoom to, follow, reset).
+Simple mode comes next.
 
 ## Requirements
 
@@ -47,6 +47,7 @@ src/lib/               pure helpers: timing (seconds -> frames, handles), start-
 src/registry/apps/     one folder per Perfect app (index.ts registers it); apps/index.ts lists them
 src/registry/gestures/ one folder per gesture; gestures/index.ts lists them
 src/engine/            timing (weights, minimums), and stateAtFrame: the pure scene state at any frame
+src/camera/            camera maths (clamping, zoom-to framing, easing) and the pre-computed camera path
 src/scene/             desktop: wallpaper, menu bar, dock, window frame, SVG cursor, fonts
 src/remotion/          compositions: Sequence (one clip) and AllSequences (hard cuts via <Series>)
 src/editor/            Vite + React editor: Player preview, settings panel, export dialog (Zustand store)
@@ -85,6 +86,13 @@ Key decisions:
   gets the same answer as the browser. Text drawn this way has kerning and
   ligatures off (`textCss`) so the browser matches the table.
   Regenerate with `npx tsx scripts/generate-font-metrics.ts` if the fonts change.
+
+- **Camera path is pre-computed** once per sequence (`src/camera/path.ts`), from
+  frame 0, as a pure function of the project data. Follow smoothing needs the
+  previous frame, so it's done here, not at render time; each frame just looks
+  its camera up. The camera is a plain CSS transform (no `will-change`) so
+  Chrome rasters text at the zoomed size. `projects/sharpness-check.json`
+  exports 200% and 400% clips to check this.
 
 ## Folders you'll fill
 

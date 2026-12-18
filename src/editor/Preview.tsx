@@ -4,6 +4,8 @@ import { DESKTOP_HEIGHT, DESKTOP_WIDTH, type Project } from '../schema/project';
 import { SequenceComposition } from '../remotion/SequenceComposition';
 import { AllSequences } from '../remotion/AllSequences';
 import { buildTimeline } from '../engine/timeline';
+import { cameraPath, sceneContext } from '../engine/state';
+import { frameRect } from '../camera/camera';
 import { previewInput } from './previewInput';
 import type { PreviewMode } from './store';
 import { ScrubBar, type Segment, type Tick } from './ScrubBar';
@@ -26,17 +28,63 @@ const markers = (project: Project, mode: PreviewMode, index: number) => {
   return { segments, ticks };
 };
 
+/**
+ * Where the camera will be framed at the end of the selected action, as % of
+ * the canvas. Mapped through the camera at the frame being shown, so it lines
+ * up whether or not the preview is currently zoomed.
+ */
+const endFraming = (project: Project, index: number, actionId: string | null, frame: number) => {
+  if (!actionId) return null;
+  const seq = project.sequences[index];
+  const action = seq?.actions.find((a) => a.id === actionId);
+  if (!action?.camera || action.camera.mode === 'hold') return null;
+  const input = previewInput(project, 'selected', index);
+  if (input.kind !== 'selected') return null;
+  const ctx = sceneContext(seq, project.fps);
+  const timed = ctx.timeline.actions.find((a) => a.action.id === actionId);
+  if (!timed) return null;
+  const path = cameraPath(ctx, input.props.start);
+  const r = frameRect(path[Math.min(path.length - 1, timed.start + timed.frames - 1)]);
+  const view = frameRect(path[Math.min(path.length - 1, Math.max(0, frame))]);
+  const sx = (x: number) => ((x - view.x) / view.w) * 100;
+  const sy = (y: number) => ((y - view.y) / view.h) * 100;
+  return {
+    left: `${sx(r.x)}%`,
+    top: `${sy(r.y)}%`,
+    width: `${sx(r.x + r.w) - sx(r.x)}%`,
+    height: `${sy(r.y + r.h) - sy(r.y)}%`,
+    zoom: Math.round(path[timed.start + timed.frames - 1].zoom * 100),
+  };
+};
+
 export const Preview: React.FC<{
   project: Project;
   mode: PreviewMode;
   sequenceIndex: number;
+  selectedActionId: string | null;
   onModeChange: (m: PreviewMode) => void;
   runToken: number;
-}> = ({ project, mode, sequenceIndex, onModeChange, runToken }) => {
+}> = ({ project, mode, sequenceIndex, selectedActionId, onModeChange, runToken }) => {
   const playerRef = useRef<PlayerRef>(null);
   const [loop, setLoop] = useState(true);
   const input = useMemo(() => previewInput(project, mode, sequenceIndex), [project, mode, sequenceIndex]);
   const { segments, ticks } = useMemo(() => markers(project, mode, sequenceIndex), [project, mode, sequenceIndex]);
+  const [frame, setFrame] = useState(0);
+  useEffect(() => {
+    const p = playerRef.current;
+    if (!p) return;
+    const on = (e: { detail: { frame: number } }) => setFrame(e.detail.frame);
+    p.addEventListener('frameupdate', on);
+    p.addEventListener('seeked', on);
+    return () => {
+      p.removeEventListener('frameupdate', on);
+      p.removeEventListener('seeked', on);
+    };
+  }, [mode]);
+  const framing = useMemo(
+    () => (mode === 'selected' ? endFraming(project, sequenceIndex, selectedActionId, frame) : null),
+    [project, mode, sequenceIndex, selectedActionId, frame],
+  );
 
   // "Run": restart from frame 0 and play.
   useEffect(() => {
@@ -73,12 +121,23 @@ export const Preview: React.FC<{
         <span className="ml-auto text-xs text-zinc-500">Grey = handles (held still), blue = action</span>
       </div>
       <div className="flex min-h-0 flex-1 items-center justify-center">
-        <div className="w-full" style={{ aspectRatio: '16 / 9', maxWidth: 'calc((100vh - 190px) * 16 / 9)' }}>
+        <div className="relative w-full overflow-hidden" style={{ aspectRatio: '16 / 9', maxWidth: 'calc((100vh - 190px) * 16 / 9)' }}>
           {input.kind === 'all' ? (
             <Player ref={playerRef} component={AllSequences} inputProps={input.props} {...common} />
           ) : (
             <Player ref={playerRef} component={SequenceComposition} inputProps={input.props} {...common} />
           )}
+          {framing ? (
+            // Faint rectangle: what the camera will frame at the end of the selected action.
+            <div
+              className="pointer-events-none absolute rounded-sm border-2 border-dashed border-amber-300/80 bg-amber-200/5"
+              style={{ left: framing.left, top: framing.top, width: framing.width, height: framing.height }}
+            >
+              <span className="absolute left-1 top-1 rounded bg-amber-300/90 px-1 text-[10px] font-semibold text-zinc-900">
+                {framing.zoom}%
+              </span>
+            </div>
+          ) : null}
         </div>
       </div>
       <ScrubBar

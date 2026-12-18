@@ -1,0 +1,99 @@
+{
+  "id": "sharpness-check",
+  "name": "Sharpness check",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "wallpaper": "wallpapers/default-gradient.jpg",
+  "clockTime": "Thu 18 Dec  09:41",
+  "defaultHandleSec": 1,
+  "blinkCaretInHandles": false,
+  "sequences": [
+    {
+      "id": "zoom-200",
+      "name": "Zoom 200",
+      "appId": "ai-chat",
+      "renderMode": "perfect",
+      "appStyle": "light",
+      "durationSec": 1,
+      "handles": {
+        "inSec": 0,
+        "outSec": 0
+      },
+      "cursorStart": {
+        "mode": "position",
+        "x": 1000,
+        "y": 820
+      },
+      "cameraStart": {
+        "mode": "custom",
+        "zoom": 2,
+        "centreX": 1000,
+        "centreY": 800
+      },
+      "appProps": {
+        "messages": [
+          {
+            "role": "user",
+            "text": "Sharpness check: small text, thin strokes, 0Oo 1lI 8B"
+          },
+          {
+            "role": "assistant",
+            "text": "If this text is crisp at 400% in the export, DOM text is being rasterised at the zoomed size."
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "c",
+          "gestureId": "camera",
+          "weight": 1,
+          "props": {}
+        }
+      ]
+    },
+    {
+      "id": "zoom-400",
+      "name": "Zoom 400",
+      "appId": "ai-chat",
+      "renderMode": "perfect",
+      "appStyle": "light",
+      "durationSec": 1,
+      "handles": {
+        "inSec": 0,
+        "outSec": 0
+      },
+      "cursorStart": {
+        "mode": "position",
+        "x": 1000,
+        "y": 820
+      },
+      "cameraStart": {
+        "mode": "custom",
+        "zoom": 4,
+        "centreX": 1000,
+        "centreY": 800
+      },
+      "appProps": {
+        "messages": [
+          {
+            "role": "user",
+            "text": "Sharpness check: small text, thin strokes, 0Oo 1lI 8B"
+          },
+          {
+            "role": "assistant",
+            "text": "If this text is crisp at 400% in the export, DOM text is being rasterised at the zoomed size."
+          }
+        ]
+      },
+      "actions": [
+        {
+          "id": "c",
+          "gestureId": "camera",
+          "weight": 1,
+          "props": {}
+        }
+      ]
+    }
+  ]
+}

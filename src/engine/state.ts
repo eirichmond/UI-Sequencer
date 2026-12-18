@@ -1,8 +1,9 @@
 import type { Sequence } from '../schema/project';
 import type { ResolvedStart } from '../lib/resolve';
 import { appRegistry } from '../registry/apps';
-import { emptyAppState, type AppLayout, type AppModule, type SceneState, type TargetRect } from '../registry/types';
+import { emptyAppState, type AppLayout, type AppModule, type CameraState, type SceneState, type TargetRect } from '../registry/types';
 import { actionSeed, buildTimeline, type Timeline } from './timeline';
+import { computeCameraPath } from '../camera/path';
 
 export type SceneContext = {
   sequence: Sequence;
@@ -47,11 +48,11 @@ export const initialState = (ctx: SceneContext, start: ResolvedStart): SceneStat
 });
 
 /**
- * Pure: the scene at a frame. Runs every finished action at progress 1, the
- * current one at its progress, and stops. Nothing depends on earlier frames,
- * so any frame can be rendered on its own, in any order.
+ * Pure: the scene at a frame, before the camera. Runs every finished action at
+ * progress 1, the current one at its progress, and stops. Nothing depends on
+ * earlier frames, so any frame can be rendered on its own, in any order.
  */
-export const stateAtFrame = (ctx: SceneContext, start: ResolvedStart, frame: number): SceneState => {
+export const rawStateAtFrame = (ctx: SceneContext, start: ResolvedStart, frame: number): SceneState => {
   let state = initialState(ctx, start);
   for (const t of ctx.timeline.actions) {
     if (frame < t.start || !t.gesture) break;
@@ -76,4 +77,37 @@ export const stateAtFrame = (ctx: SceneContext, start: ResolvedStart, frame: num
 
 /** The state after every action has finished: what the out-handle holds. */
 export const finalState = (ctx: SceneContext, start: ResolvedStart): SceneState =>
-  stateAtFrame(ctx, start, ctx.timeline.total + 1);
+  stateAtFrame(ctx, start, ctx.timeline.total - 1);
+
+// Camera paths are computed once per (sequence context, start) and reused for
+// every frame. Keyed weakly so old contexts are garbage collected.
+const pathCache = new WeakMap<SceneContext, Map<string, CameraState[]>>();
+
+export const cameraPath = (ctx: SceneContext, start: ResolvedStart): CameraState[] => {
+  let byStart = pathCache.get(ctx);
+  if (!byStart) {
+    byStart = new Map();
+    pathCache.set(ctx, byStart);
+  }
+  const key = JSON.stringify(start);
+  let path = byStart.get(key);
+  if (!path) {
+    path = computeCameraPath({
+      timeline: ctx.timeline,
+      fps: ctx.fps,
+      start: start.camera,
+      stateAt: (f) => rawStateAtFrame(ctx, start, f),
+      resolveTarget: (name) => resolveTarget(ctx, name),
+    });
+    byStart.set(key, path);
+  }
+  return path;
+};
+
+/** Pure: the full scene at a frame, camera included. */
+export const stateAtFrame = (ctx: SceneContext, start: ResolvedStart, frame: number): SceneState => {
+  const state = rawStateAtFrame(ctx, start, frame);
+  const path = cameraPath(ctx, start);
+  const camera = path[Math.min(path.length - 1, Math.max(0, frame))] ?? state.camera;
+  return { ...state, camera };
+};

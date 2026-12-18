@@ -5,6 +5,7 @@ import { appRegistry } from '../registry/apps';
 import { buildTimeline } from '../engine/timeline';
 import { useEditor } from './store';
 import { AutoForm } from './AutoForm';
+import { CameraSection } from './CameraSection';
 import { FieldRow, NumberField, SelectField } from './fields';
 
 const btn = 'rounded px-1.5 py-0.5 text-xs text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 disabled:opacity-30';
@@ -107,7 +108,7 @@ export const ActionList: React.FC<{ project: Project; sequence: Sequence }> = ({
                     </div>
                   </FieldRow>
                 ) : null}
-                <p className="text-xs text-zinc-500">Camera moves for actions arrive in phase 4.</p>
+                <CameraSection move={action.camera} onChange={(camera) => updateAction(sequence.id, action.id, { camera })} />
               </div>
             ) : null}
           </div>

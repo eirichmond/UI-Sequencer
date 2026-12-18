@@ -11,18 +11,50 @@
   "sequences": [
     {
       "id": "seq-ai-chat",
-      "name": "AI chat prompt and reply",
+      "name": "AI chat zoom type and reply",
       "appId": "ai-chat",
       "renderMode": "perfect",
       "appStyle": "light",
       "durationSec": 13,
-      "handles": { "inSec": 1, "outSec": 1 },
-      "cursorStart": { "mode": "position", "x": 1500, "y": 420 },
-      "cameraStart": { "mode": "full" },
+      "handles": {
+        "inSec": 1,
+        "outSec": 1
+      },
+      "cursorStart": {
+        "mode": "position",
+        "x": 1500,
+        "y": 420
+      },
+      "cameraStart": {
+        "mode": "full"
+      },
       "appProps": {},
       "actions": [
-        { "id": "move-to-prompt", "gestureId": "cursor-move", "target": "promptInput", "weight": 1, "props": { "anchorX": 0.3 } },
-        { "id": "click-prompt", "gestureId": "click", "target": "promptInput", "weight": 0.5, "props": {} },
+        {
+          "id": "move-to-prompt",
+          "gestureId": "cursor-move",
+          "target": "promptInput",
+          "weight": 1,
+          "props": {
+            "anchorX": 0.3
+          },
+          "camera": {
+            "mode": "zoom-to",
+            "zoomPercent": 180,
+            "anchor": "target",
+            "align": "centre",
+            "paddingPx": 40,
+            "easing": "ease-in-out",
+            "timing": "spread"
+          }
+        },
+        {
+          "id": "click-prompt",
+          "gestureId": "click",
+          "target": "promptInput",
+          "weight": 0.5,
+          "props": {}
+        },
         {
           "id": "type-prompt",
           "gestureId": "type-text",
@@ -32,16 +64,40 @@
             "text": "Write a short, friendly blurb for my WordPress plugin that schedules social posts, then suggest three names for it.",
             "cps": 22,
             "typos": true
+          },
+          "camera": {
+            "mode": "follow",
+            "follow": "caret",
+            "deadZone": 0.5,
+            "smoothing": 0.5,
+            "lookAhead": true
           }
         },
-        { "id": "move-to-send", "gestureId": "cursor-move", "target": "sendButton", "weight": 0.6, "props": {} },
-        { "id": "click-send", "gestureId": "click", "target": "sendButton", "weight": 0.4, "props": {} },
+        {
+          "id": "move-to-send",
+          "gestureId": "cursor-move",
+          "target": "sendButton",
+          "weight": 0.6,
+          "props": {}
+        },
+        {
+          "id": "click-send",
+          "gestureId": "click",
+          "target": "sendButton",
+          "weight": 0.4,
+          "props": {}
+        },
         {
           "id": "reply",
           "gestureId": "chat-message",
           "weight": 1,
           "props": {
             "reply": "Here's a blurb you can use:\n\nPlan once, post everywhere. Schedule your social updates straight from the WordPress editor, pick the perfect time, and let your posts go out while you get on with your day.\n\nName ideas: PostPilot, Queueberry, Social Clock."
+          },
+          "camera": {
+            "mode": "reset",
+            "easing": "ease-in-out",
+            "timing": "start"
           }
         }
       ]
