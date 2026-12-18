@@ -43,7 +43,13 @@ app.put('/api/projects/:id', async (req, res) => {
   if (!safeId(req.params.id)) return void res.status(400).json({ error: 'Bad project id' });
   const parsed = projectSchema.safeParse(req.body);
   if (!parsed.success) return void res.status(422).json({ error: 'Invalid project', issues: parsed.error.issues });
-  await fs.writeFile(path.join(PROJECTS_DIR, `${req.params.id}.json`), JSON.stringify(parsed.data, null, 2) + '\n');
+  const file = path.join(PROJECTS_DIR, `${req.params.id}.json`);
+  // "Save as" must not overwrite another project by accident.
+  if (req.query.create === '1') {
+    const exists = await fs.access(file).then(() => true, () => false);
+    if (exists) return void res.status(409).json({ error: `There's already a project called ${req.params.id}` });
+  }
+  await fs.writeFile(file, JSON.stringify(parsed.data, null, 2) + '\n');
   res.json({ ok: true });
 });
 

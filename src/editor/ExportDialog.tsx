@@ -1,15 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { staticFile } from 'remotion';
 import { RESOLUTIONS, type Project } from '../schema/project';
-import type { ExportEvent, ExportScope } from '../lib/export';
+import { slugify, type ExportEvent, type ExportScope } from '../lib/export';
 import { api } from './api';
+import { exportIndexes, exportWarnings, plannedFiles } from './exportChecks';
+import { useImageSize } from './ResolutionNotes';
+import { useEditor } from './store';
 
 type ClipStatus = { file: string; progress: number; done: boolean };
 
-export const ExportDialog: React.FC<{ project: Project; selectedSequenceId: string | null; onClose: () => void }> = ({
-  project,
-  selectedSequenceId,
-  onClose,
-}) => {
+export const ExportDialog: React.FC<{
+  project: Project;
+  selectedSequenceId: string | null;
+  onClose: () => void;
+}> = ({ project, selectedSequenceId, onClose }) => {
   const [scope, setScope] = useState<ExportScope>('separate');
   const [res, setRes] = useState(`${project.width}x${project.height}`);
   const [fps, setFps] = useState<30 | 60>(project.fps);
@@ -17,15 +21,32 @@ export const ExportDialog: React.FC<{ project: Project; selectedSequenceId: stri
   const [status, setStatus] = useState<'idle' | 'running' | 'done' | 'error'>('idle');
   const [message, setMessage] = useState('');
   const [outDir, setOutDir] = useState('');
+  const library = useEditor((s) => s.library);
+  const wallpaper = useImageSize(staticFile(project.wallpaper));
+
+  const target = useMemo(() => {
+    const [width, height] = res.split('x').map(Number);
+    return { ...project, width, height, fps };
+  }, [project, res, fps]);
+  const files = useMemo(() => plannedFiles(target, scope, selectedSequenceId), [target, scope, selectedSequenceId]);
+  const warnings = useMemo(
+    () => exportWarnings(target, exportIndexes(target, scope, selectedSequenceId), library, wallpaper),
+    [target, scope, selectedSequenceId, library, wallpaper],
+  );
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   const start = async () => {
-    const [width, height] = res.split('x').map(Number);
     setStatus('running');
     setMessage('Starting…');
     setClips({});
     try {
       const { jobId } = await api.startExport({
-        project: { ...project, width, height, fps },
+        project: target,
         scope,
         sequenceId: selectedSequenceId ?? undefined,
       });
@@ -42,10 +63,16 @@ export const ExportDialog: React.FC<{ project: Project; selectedSequenceId: stri
             setMessage(`Rendering ${e.file}`);
             break;
           case 'progress':
-            setClips((c) => ({ ...c, [e.index]: { ...c[e.index], progress: e.progress } }));
+            setClips((c) => ({
+              ...c,
+              [e.index]: { ...c[e.index], progress: e.progress },
+            }));
             break;
           case 'clip-done':
-            setClips((c) => ({ ...c, [e.index]: { ...c[e.index], progress: 1, done: true } }));
+            setClips((c) => ({
+              ...c,
+              [e.index]: { ...c[e.index], progress: 1, done: true },
+            }));
             break;
           case 'done':
             setStatus('done');
@@ -103,6 +130,29 @@ export const ExportDialog: React.FC<{ project: Project; selectedSequenceId: stri
               <option value={60}>60 fps</option>
             </select>
           </div>
+          {warnings.length > 0 ? (
+            <div className="max-h-40 space-y-1 overflow-y-auto rounded-md border border-amber-700/60 bg-amber-950/50 p-2 text-xs text-amber-200">
+              {warnings.map((w, i) => (
+                <p key={i}>
+                  <span className="font-medium">{w.sequence}:</span> {w.message}
+                </p>
+              ))}
+            </div>
+          ) : null}
+          {Object.keys(clips).length === 0 ? (
+            <div className="text-xs text-zinc-400">
+              <p className="mb-1">
+                Writes to <code className="text-zinc-200">out/{slugify(project.name)}/</code>:
+              </p>
+              <ul className="space-y-0.5">
+                {files.map((f) => (
+                  <li key={f}>
+                    <code className="text-zinc-300">{f}</code>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
           {Object.keys(clips).length > 0 ? (
             <ul className="space-y-2">
               {Object.entries(clips).map(([i, c]) => (

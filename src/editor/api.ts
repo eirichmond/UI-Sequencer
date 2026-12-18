@@ -12,8 +12,9 @@ export const api = {
   listProjects: () => fetch('/api/projects').then((r) => json<string[]>(r)),
   loadProject: async (id: string): Promise<Project> =>
     projectSchema.parse(await fetch(`/api/projects/${id}`).then((r) => json<unknown>(r))),
-  saveProject: (id: string, project: Project) =>
-    fetch(`/api/projects/${id}`, {
+  /** `create`: fail rather than overwrite an existing file (Save as). */
+  saveProject: (id: string, project: Project, create = false) =>
+    fetch(`/api/projects/${id}${create ? '?create=1' : ''}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(project),

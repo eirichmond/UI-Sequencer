@@ -56,3 +56,25 @@ export const moveSequence = (project: Project, id: string, to: number): Project 
   sequences.splice(Math.max(0, Math.min(sequences.length, to)), 0, s);
   return { ...project, sequences };
 };
+
+/** A new project with one empty sequence, using the first app. */
+export const blankProject = (
+  app: { id: string; mode: Sequence['renderMode']; style: string },
+  wallpaper: string,
+  seqId: string,
+): Project => {
+  const project: Project = {
+    id: 'untitled',
+    name: 'Untitled project',
+    fps: 30,
+    width: 1920,
+    height: 1080,
+    wallpaper,
+    clockTime: 'Thu 18 Dec  09:41',
+    defaultHandleSec: 1,
+    blinkCaretInHandles: false,
+    sequences: [],
+  };
+  return { ...project, sequences: [blankSequence(project, app, seqId)] };
+};
+

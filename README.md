@@ -3,7 +3,7 @@
 Make screen-recording-style clips of Mac apps without recording a screen.
 Built with Remotion v4, Vite, React and TypeScript. See `PRD.md` for the full brief.
 
-**Status: phase 7 (all Perfect apps).** App and gesture registries, the
+**Status: phase 8 (editor polish).** App and gesture registries, the
 cursor-move, click, type-text, chat-message, scroll and camera gestures, the
 timing/weight engine, handles, a blinking caret, the camera (zoom to, follow,
 reset), Simple mode (screenshot apps built in the hotspot editor with no code,
@@ -24,7 +24,7 @@ apps, each in light and dark:
   references. Typing into `formulaBar` edits the last clicked cell.
 
 Examples: `projects/three-apps.json` (chat, then code editor, then spreadsheet)
-and `projects/email-demo.json`. Editor polish (phase 8) comes next.
+and `projects/email-demo.json`. Docs (phase 9) come next.
 
 ## Requirements
 
@@ -44,6 +44,18 @@ npm run dev
 
 Edit a field on the right, the preview updates. **Export** writes MP4s to
 `out/<project-name>/01-<sequence-name>.mp4`. **Save** writes `projects/<file>.json`.
+
+In the editor:
+
+- **Undo / redo**: the arrows in the top bar, ⌘Z and ⇧⌘Z. Typing or scrubbing
+  in one field counts as one step.
+- **Reorder** sequences and actions by dragging the ⋮⋮ grip (the arrows still work).
+- **New**, **Load** (the project menu), **Save** (⌘S) and **Save as…**. Loading or
+  starting a new project with unsaved changes asks first, and Save as won't
+  overwrite an existing file.
+- **Export** lists the files it will write and warns, before you start, about
+  anything that will look soft at the chosen resolution or actions that will be
+  squashed. Esc closes it.
 
 ## Other commands
 
