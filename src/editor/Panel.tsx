@@ -1,0 +1,135 @@
+import React, { useEffect, useState } from 'react';
+import { RESOLUTIONS, type Project } from '../schema/project';
+import { sequenceFrames } from '../lib/timing';
+import { useEditor } from './store';
+import { api } from './api';
+import { CheckboxField, NumberField, Section, SelectField, TextField } from './fields';
+
+/** Map of "path.to.field" -> first error message, for inline errors. */
+export type Issues = Record<string, string>;
+
+export const Panel: React.FC<{ project: Project; issues: Issues }> = ({ project, issues }) => {
+  const { selectedSequenceId, updateProject, updateSequence, selectSequence } = useEditor();
+  const [wallpapers, setWallpapers] = useState<string[]>([project.wallpaper]);
+  useEffect(() => {
+    api.listWallpapers().then(setWallpapers).catch(() => undefined);
+  }, []);
+
+  const seqIndex = Math.max(0, project.sequences.findIndex((s) => s.id === selectedSequenceId));
+  const seq = project.sequences[seqIndex];
+  const sp = `sequences.${seqIndex}`;
+  const resKey = `${project.width}x${project.height}`;
+
+  return (
+    <div className="h-full overflow-y-auto">
+      <Section title="Project">
+        <TextField label="Name" value={project.name} onChange={(name) => updateProject({ name })} error={issues.name} />
+        <div className="grid grid-cols-2 gap-3">
+          <SelectField
+            label="Frame rate"
+            value={String(project.fps)}
+            options={[
+              { value: '30', label: '30 fps' },
+              { value: '60', label: '60 fps' },
+            ]}
+            onChange={(v) => updateProject({ fps: Number(v) as 30 | 60 })}
+          />
+          <SelectField
+            label="Resolution"
+            value={resKey}
+            options={RESOLUTIONS.map((r) => ({ value: `${r.width}x${r.height}`, label: r.label }))}
+            onChange={(v) => {
+              const [width, height] = v.split('x').map(Number);
+              updateProject({ width, height });
+            }}
+            error={issues.width}
+          />
+        </div>
+        <SelectField
+          label="Wallpaper"
+          value={project.wallpaper}
+          options={wallpapers.map((w) => ({ value: w, label: w.replace('wallpapers/', '') }))}
+          onChange={(wallpaper) => updateProject({ wallpaper })}
+        />
+        <TextField
+          label="Menu-bar clock"
+          value={project.clockTime}
+          onChange={(clockTime) => updateProject({ clockTime })}
+        />
+        <NumberField
+          label="Default handle length (seconds)"
+          value={project.defaultHandleSec}
+          onChange={(defaultHandleSec) => updateProject({ defaultHandleSec })}
+          error={issues.defaultHandleSec}
+        />
+        <CheckboxField
+          label="Blink caret in handles"
+          checked={project.blinkCaretInHandles}
+          onChange={(blinkCaretInHandles) => updateProject({ blinkCaretInHandles })}
+        />
+      </Section>
+
+      <Section title="Sequences">
+        <ul className="space-y-1">
+          {project.sequences.map((s, i) => (
+            <li key={s.id}>
+              <button
+                onClick={() => selectSequence(s.id)}
+                className={`w-full rounded-md px-2 py-1.5 text-left text-sm ${
+                  s.id === seq?.id ? 'bg-sky-600 text-white' : 'text-zinc-300 hover:bg-zinc-800'
+                }`}
+              >
+                {String(i + 1).padStart(2, '0')} {s.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="text-xs text-zinc-500">Adding, reordering and duplicating sequences arrives in phase 6.</p>
+      </Section>
+
+      {seq ? (
+        <Section title="Selected sequence">
+          <TextField
+            label="Name"
+            value={seq.name}
+            onChange={(name) => updateSequence(seq.id, { name })}
+            error={issues[`${sp}.name`]}
+          />
+          <SelectField
+            label="App style"
+            value={seq.appStyle}
+            options={[
+              { value: 'light', label: 'Light' },
+              { value: 'dark', label: 'Dark' },
+            ]}
+            onChange={(appStyle) => updateSequence(seq.id, { appStyle })}
+          />
+          <NumberField
+            label="Duration of the action part (seconds)"
+            value={seq.durationSec}
+            onChange={(durationSec) => updateSequence(seq.id, { durationSec })}
+            error={issues[`${sp}.durationSec`]}
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <NumberField
+              label="Handle in (s)"
+              value={seq.handles.inSec}
+              onChange={(inSec) => updateSequence(seq.id, { handles: { ...seq.handles, inSec } })}
+              error={issues[`${sp}.handles.inSec`]}
+            />
+            <NumberField
+              label="Handle out (s)"
+              value={seq.handles.outSec}
+              onChange={(outSec) => updateSequence(seq.id, { handles: { ...seq.handles, outSec } })}
+              error={issues[`${sp}.handles.outSec`]}
+            />
+          </div>
+          <p className="text-xs text-zinc-500">
+            Clip length {(sequenceFrames(seq, project.fps).total / project.fps).toFixed(2)}s (
+            {sequenceFrames(seq, project.fps).total} frames)
+          </p>
+        </Section>
+      ) : null}
+    </div>
+  );
+};

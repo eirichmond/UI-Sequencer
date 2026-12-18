@@ -1,0 +1,26 @@
+{
+  "id": "demo",
+  "name": "Demo project",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "wallpaper": "wallpapers/default-gradient.jpg",
+  "clockTime": "Thu 18 Dec  09:41",
+  "defaultHandleSec": 1,
+  "blinkCaretInHandles": false,
+  "sequences": [
+    {
+      "id": "seq-1",
+      "name": "Blank window",
+      "appId": "blank",
+      "renderMode": "perfect",
+      "appStyle": "light",
+      "durationSec": 3,
+      "handles": { "inSec": 1, "outSec": 1 },
+      "cursorStart": { "mode": "position", "x": 960, "y": 600 },
+      "cameraStart": { "mode": "full" },
+      "appProps": {},
+      "actions": []
+    }
+  ]
+}

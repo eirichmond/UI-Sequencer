@@ -1,0 +1,46 @@
+import { projectSchema, type Project } from '../schema/project';
+import type { ExportEvent, ExportRequest } from '../lib/export';
+
+const json = async <T>(res: Response): Promise<T> => {
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error((body as { error?: string }).error ?? `Request failed (${res.status})`);
+  return body as T;
+};
+
+export const api = {
+  listProjects: () => fetch('/api/projects').then((r) => json<string[]>(r)),
+  loadProject: async (id: string): Promise<Project> =>
+    projectSchema.parse(await fetch(`/api/projects/${id}`).then((r) => json<unknown>(r))),
+  saveProject: (id: string, project: Project) =>
+    fetch(`/api/projects/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(project),
+    }).then((r) => json<{ ok: true }>(r)),
+  listWallpapers: () => fetch('/api/wallpapers').then((r) => json<string[]>(r)),
+  startExport: (req: ExportRequest) =>
+    fetch('/api/render', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(req),
+    }).then((r) => json<{ jobId: string }>(r)),
+  /** Streams export progress over Server-Sent Events. Returns an unsubscribe. */
+  watchExport: (jobId: string, onEvent: (e: ExportEvent) => void) => {
+    const es = new EventSource(`/api/render/${jobId}/events`);
+    es.onmessage = (m) => {
+      const e = JSON.parse(m.data) as ExportEvent;
+      onEvent(e);
+      if (e.type === 'done' || e.type === 'error') es.close();
+    };
+    es.onerror = () => {
+      es.close();
+    };
+    return () => es.close();
+  },
+  reveal: (path: string) =>
+    fetch('/api/reveal', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path }),
+    }).then((r) => json<{ ok: boolean; path: string }>(r)),
+};

@@ -1,0 +1,82 @@
+import { DESKTOP_HEIGHT, DESKTOP_WIDTH, type Project, type Sequence } from '../schema/project';
+
+/** Concrete starting state for one sequence. `match-previous` is resolved in
+ *  the editor before rendering, so a composition never reads another sequence. */
+export type ResolvedStart = {
+  cursor: { x: number; y: number; visible: boolean };
+  camera: { zoom: number; centreX: number; centreY: number };
+  notices: string[];
+};
+
+/** Project-level settings a sequence needs to render (no other sequences). */
+export type SceneSettings = {
+  fps: number;
+  wallpaper: string;
+  clockTime: string;
+  blinkCaretInHandles: boolean;
+};
+
+export type SequenceRenderProps = {
+  scene: SceneSettings;
+  sequence: Sequence;
+  start: ResolvedStart;
+};
+
+export const FULL_CAMERA = { zoom: 1, centreX: DESKTOP_WIDTH / 2, centreY: DESKTOP_HEIGHT / 2 };
+export const SCREEN_CENTRE = { x: DESKTOP_WIDTH / 2, y: DESKTOP_HEIGHT / 2 };
+
+export const sceneSettings = (project: Project): SceneSettings => ({
+  fps: project.fps,
+  wallpaper: project.wallpaper,
+  clockTime: project.clockTime,
+  blinkCaretInHandles: project.blinkCaretInHandles,
+});
+
+/** Final state of a sequence. Until gestures exist (phase 2+), nothing moves,
+ *  so the end state is the start state. */
+const endState = (start: ResolvedStart): ResolvedStart => start;
+
+/** Resolves every sequence's starting state in order. */
+export const resolveStarts = (project: Project): ResolvedStart[] => {
+  const out: ResolvedStart[] = [];
+  project.sequences.forEach((seq, i) => {
+    const prev = i > 0 ? endState(out[i - 1]) : null;
+    const notices: string[] = [];
+
+    let cursor: ResolvedStart['cursor'];
+    if (seq.cursorStart.mode === 'hidden') {
+      cursor = { ...SCREEN_CENTRE, visible: false };
+    } else if (seq.cursorStart.mode === 'position') {
+      cursor = { x: seq.cursorStart.x, y: seq.cursorStart.y, visible: true };
+    } else if (!prev) {
+      cursor = { ...SCREEN_CENTRE, visible: true };
+      notices.push('First sequence has no previous cursor, starting at screen centre.');
+    } else if (!prev.cursor.visible) {
+      cursor = { ...SCREEN_CENTRE, visible: true };
+      notices.push("Previous sequence's cursor was hidden, starting at screen centre.");
+    } else {
+      cursor = { ...prev.cursor };
+    }
+
+    let camera: ResolvedStart['camera'];
+    if (seq.cameraStart.mode === 'full') {
+      camera = { ...FULL_CAMERA };
+    } else if (seq.cameraStart.mode === 'custom') {
+      camera = { zoom: seq.cameraStart.zoom, centreX: seq.cameraStart.centreX, centreY: seq.cameraStart.centreY };
+    } else if (!prev) {
+      camera = { ...FULL_CAMERA };
+      notices.push('First sequence has no previous camera, starting at full desktop.');
+    } else {
+      camera = { ...prev.camera };
+    }
+
+    out.push({ cursor, camera, notices });
+  });
+  return out;
+};
+
+export const sequenceRenderProps = (project: Project, index: number): SequenceRenderProps => ({
+  scene: sceneSettings(project),
+  sequence: project.sequences[index],
+  start: resolveStarts(project)[index],
+});

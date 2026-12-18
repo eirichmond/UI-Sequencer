@@ -1,0 +1,81 @@
+# UI Sequence Builder
+
+Make screen-recording-style clips of Mac apps without recording a screen.
+Built with Remotion v4, Vite, React and TypeScript. See `PRD.md` for the full brief.
+
+**Status: phase 1 (skeleton).** Desktop scene, blank window, Player preview,
+render server, MP4 export. Apps, gestures, cursor and camera come in later phases.
+
+## Requirements
+
+- macOS, Node.js 22.12 or newer (Vite 8 needs 20.19+ / 22.12+), ffmpeg not needed.
+- The first export downloads Remotion's Chrome Headless Shell (about 100 MB)
+  from remotion.media. After that it works offline.
+
+## Run it
+
+```bash
+npm install
+npm run dev
+```
+
+- Editor: http://localhost:5173
+- Render server: http://localhost:3101 (the editor talks to it through `/api`)
+
+Edit a field on the right, the preview updates. **Export** writes MP4s to
+`out/<project-name>/01-<sequence-name>.mp4`. **Save** writes `projects/<file>.json`.
+
+## Other commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run verify:match` | Renders a sequence and compares preview frames with the renderer and the MP4 |
+| `npm test` | Vitest unit tests |
+| `npm run typecheck` | TypeScript, editor and server |
+| `npm run lint` | ESLint (also bans `setTimeout`, `Date.now`, `Math.random` in composition code) |
+| `npm run studio` | Remotion Studio, handy for debugging a composition on its own |
+| `npx tsx scripts/generate-wallpaper.ts` | Regenerates the default 5120x2880 wallpaper |
+
+## How it fits together
+
+```
+projects/*.json        the project (single source of truth, validated by src/schema/project.ts)
+src/schema/            Zod schema for Project, Sequence, Action, CameraMove
+src/lib/               pure helpers: timing (seconds -> frames, handles), start-state resolution, export naming
+src/scene/             desktop: wallpaper, menu bar, dock, window frame, fonts
+src/remotion/          compositions: Sequence (one clip) and AllSequences (hard cuts via <Series>)
+src/editor/            Vite + React editor: Player preview, settings panel, export dialog (Zustand store)
+server/                Express render server: bundles src/remotion, renderMedia, progress over SSE
+scripts/               wallpaper generator, preview/export match check
+public/                fonts (Inter) and wallpapers, served to both the Player and the renderer
+```
+
+Key decisions:
+
+- **One code path.** The editor builds the composition input with the same
+  functions the render server uses (`src/lib/resolve.ts`), so the Player shows
+  exactly what gets exported.
+- **Compositions are always 1920x1080 desktop coordinates.** A 4K export is the
+  same layout rendered at 2x device scale (`renderMedia({ scale: 2 })`), so DOM
+  text and SVG stay sharp instead of being upscaled.
+- **Scoped CSS reset.** The editor page and Remotion's render page have different
+  default CSS. `src/scene/Desktop.tsx` pins box-sizing, margins, font, line
+  height and so on for everything inside a scene, so both draw identical pixels.
+- **Each sequence renders alone.** A sequence's composition only gets its own
+  data plus its resolved starting cursor and camera (`match-previous` is
+  resolved before rendering).
+- **Fonts** load from `public/fonts` through `@remotion/fonts`, so the renderer
+  waits for them.
+
+## Folders you'll fill
+
+- `reference/ui/<app>/*.png`: design references for Perfect apps (never exported).
+- `library/screenshot-apps/<id>/`: Simple-mode apps (made by the hotspot editor, phase 5).
+- `public/wallpapers/*.jpg`: selectable wallpapers. Use 3840x2160 or bigger so zooms stay sharp.
+
+## Troubleshooting
+
+- `REMOTION_BROWSER_EXECUTABLE=/path/to/chrome-headless-shell npm run dev` makes
+  the render server use a browser you already have instead of downloading one.
+- Render server on another port: `RENDER_SERVER_PORT=4000`, and change the proxy
+  port in `vite.config.ts` to match.
