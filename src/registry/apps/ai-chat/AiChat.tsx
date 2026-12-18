@@ -2,7 +2,8 @@ import React from 'react';
 import type { AppRenderProps, ChatMessage } from '../../types';
 import { toLocal } from '../layout';
 import type { AiChatProps } from './schema';
-import { HEADER_H, SIDEBAR_W } from './layout';
+import { HEADER_H, PROMPT_TEXT, SIDEBAR_W } from './layout';
+import { textBoxView, textCss } from '../../../text/layout';
 import { PALETTES } from './styles';
 
 const Spark: React.FC<{ colour: string; size?: number }> = ({ colour, size = 28 }) => (
@@ -13,6 +14,27 @@ const Spark: React.FC<{ colour: string; size?: number }> = ({ colour, size = 28 
 
 const Bubble: React.FC<{ m: ChatMessage; p: (typeof PALETTES)['light'] }> = ({ m, p }) => {
   const text = m.visibleChars === undefined ? m.text : m.text.slice(0, m.visibleChars);
+  if (m.thinking) {
+    const phase = m.thinkingPhase ?? 0;
+    return (
+      <div style={{ display: 'flex', gap: 14, alignItems: 'center', height: 28 }}>
+        <Spark colour={p.accent} size={24} />
+        <div style={{ display: 'flex', gap: 6 }}>
+          {[0, 1, 2].map((i) => {
+            // Each dot pulses in turn; the phase comes from the gesture.
+            const d = (phase - i / 3 + 1) % 1;
+            const lift = Math.max(0, Math.sin(d * Math.PI * 2));
+            return (
+              <div
+                key={i}
+                style={{ width: 8, height: 8, borderRadius: 4, background: p.muted, opacity: 0.35 + 0.65 * lift }}
+              />
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
   if (m.role === 'user') {
     return (
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -47,6 +69,7 @@ export const AiChat: React.FC<AppRenderProps<AiChatProps>> = ({ props, style, st
   const p = PALETTES[style] ?? PALETTES.light;
   const t = layout.targets;
   const typed = state.inputs.promptInput ?? '';
+  const promptView = textBoxView(typed, PROMPT_TEXT, t.promptInput);
   const focused = state.focused === 'promptInput';
   const sendPressed = state.pressed === 'sendButton';
   const messages: ChatMessage[] = [
@@ -163,18 +186,26 @@ export const AiChat: React.FC<AppRenderProps<AiChatProps>> = ({ props, style, st
           boxShadow: focused ? `0 0 0 4px ${p.focusRing}` : '0 2px 10px rgba(0,0,0,0.05)',
         }}
       />
-      <div
-        style={{
-          ...toLocal(layout, t.promptInput),
-          fontSize: 18,
-          lineHeight: '28px',
-          color: typed ? p.text : p.muted,
-          whiteSpace: 'pre-wrap',
-          overflowWrap: 'break-word',
-          overflow: 'hidden',
-        }}
-      >
-        {typed || props.placeholder}
+      <div style={{ ...toLocal(layout, t.promptInput), overflow: 'hidden' }}>
+        {typed ? (
+          // Lines come from the same layout the caret uses, so they always agree.
+          promptView.lines.map((line, i) => (
+            <div
+              key={i}
+              style={{
+                ...textCss(PROMPT_TEXT),
+                position: 'absolute',
+                left: 0,
+                top: i * PROMPT_TEXT.lineHeight - promptView.scrollY,
+                color: p.text,
+              }}
+            >
+              {line.text}
+            </div>
+          ))
+        ) : (
+          <div style={{ ...textCss(PROMPT_TEXT), color: p.muted }}>{props.placeholder}</div>
+        )}
       </div>
       {/* Toolbar row inside the prompt box */}
       <div

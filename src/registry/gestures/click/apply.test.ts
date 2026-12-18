@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyClick } from './apply';
+import { gestureCtx } from '../testing';
 import type { SceneState, TargetRect } from '../../types';
 
 const prev: SceneState = {
@@ -12,7 +13,7 @@ const props = { ripple: true, pressTarget: true, focusTarget: true, pressAt: 0.2
 const button = { name: 'sendButton', kind: 'button' as const, x: 0, y: 0, w: 10, h: 10 };
 const input = { name: 'promptInput', kind: 'text-input' as const, x: 0, y: 0, w: 10, h: 10 };
 const run = (progress: number, target: TargetRect = button) =>
-  applyClick({ progress, frame: 0, fps: 30, durationFrames: 30, props, target, prev, seed: 's' });
+  applyClick(gestureCtx(props, { progress, target, prev }));
 
 describe('click', () => {
   it('presses between pressAt and releaseAt', () => {

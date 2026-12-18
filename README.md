@@ -3,9 +3,10 @@
 Make screen-recording-style clips of Mac apps without recording a screen.
 Built with Remotion v4, Vite, React and TypeScript. See `PRD.md` for the full brief.
 
-**Status: phase 2 (registries + cursor).** App and gesture registries, the
-AI chat app, cursor-move and click gestures, the timing/weight engine with
-minimum-duration warnings, and handles. Typing, camera and Simple mode come next.
+**Status: phase 3 (typing + chat).** App and gesture registries, the AI chat
+app, cursor-move, click, type-text and chat-message gestures, the timing/weight
+engine with minimum-duration warnings, handles and a blinking caret. Camera and
+Simple mode come next.
 
 ## Requirements
 
@@ -77,6 +78,13 @@ Key decisions:
 - **State is recomputed from scratch for every frame** (`src/engine/state.ts`):
   finished actions run at progress 1, the current one at its progress. No
   frame depends on an earlier one.
+
+- **Text layout is pure maths** (`src/text/layout.ts`), from Inter's glyph
+  widths in `src/text/inter-metrics.json`. Typed text is drawn line by line from
+  that layout and the caret is placed with it, so they can't disagree, and Node
+  gets the same answer as the browser. Text drawn this way has kerning and
+  ligatures off (`textCss`) so the browser matches the table.
+  Regenerate with `npx tsx scripts/generate-font-metrics.ts` if the fonts change.
 
 ## Folders you'll fill
 

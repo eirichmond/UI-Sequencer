@@ -2,7 +2,7 @@ import type { Sequence } from '../schema/project';
 import type { ResolvedStart } from '../lib/resolve';
 import { appRegistry } from '../registry/apps';
 import { emptyAppState, type AppLayout, type AppModule, type SceneState, type TargetRect } from '../registry/types';
-import { buildTimeline, type Timeline } from './timeline';
+import { actionSeed, buildTimeline, type Timeline } from './timeline';
 
 export type SceneContext = {
   sequence: Sequence;
@@ -36,7 +36,7 @@ export const resolveTarget = (ctx: SceneContext, name: string | undefined): Targ
   if (!name || !ctx.app || !ctx.layout) return undefined;
   const def = ctx.app.targets.find((t) => t.name === name);
   const rect = ctx.layout.targets[name];
-  return def && rect ? { ...rect, name, kind: def.kind } : undefined;
+  return def && rect ? { ...rect, name, kind: def.kind, textStyle: ctx.layout.textStyles?.[name] } : undefined;
 };
 
 export const initialState = (ctx: SceneContext, start: ResolvedStart): SceneState => ({
@@ -65,7 +65,9 @@ export const stateAtFrame = (ctx: SceneContext, start: ResolvedStart, frame: num
       props: t.props,
       target: resolveTarget(ctx, t.action.target),
       prev: { ...state, effects: [] },
-      seed: `${ctx.sequence.id}:${t.action.id}`,
+      seed: actionSeed(ctx.sequence.id, t.action.id),
+      targetByName: (name) => resolveTarget(ctx, name),
+      startFrame: t.start,
     });
     if (progress < 1) break;
   }

@@ -1,6 +1,8 @@
 import type { GestureModule } from '../types';
 import cursorMove from './cursor-move';
 import click from './click';
+import typeText from './type-text';
+import chatMessage from './chat-message';
 
 /**
  * Every gesture, in the order they appear in the editor. To add one: copy a
@@ -9,6 +11,8 @@ import click from './click';
 export const gestureList: GestureModule[] = [
   cursorMove,
   click,
+  typeText,
+  chatMessage,
 ];
 
 export const gestureRegistry: Record<string, GestureModule> = Object.fromEntries(gestureList.map((g) => [g.id, g]));

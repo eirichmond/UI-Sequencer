@@ -1,5 +1,5 @@
 import React from 'react';
-import type { CursorState, Effect } from '../registry/types';
+import type { CaretState, CursorState, Effect } from '../registry/types';
 
 /** Cursor height in desktop px. SVG so it stays sharp at any zoom. */
 export const CURSOR_SIZE = 36;
@@ -95,3 +95,38 @@ export const Effects: React.FC<{ effects: Effect[] }> = ({ effects }) => (
     })}
   </>
 );
+
+/** Text caret blink: on for half a cycle, off for half. */
+export const CARET_BLINK_SEC = 1.06;
+
+/**
+ * Whether the caret shows on this frame. Solid while typing (just after a
+ * change), blinking otherwise. In handles it's solid and still unless the
+ * project turns blinking on there.
+ */
+export const caretVisible = (opts: {
+  frame: number;
+  since: number;
+  fps: number;
+  inHandle: boolean;
+  blinkInHandles: boolean;
+}): boolean => {
+  if (opts.inHandle && !opts.blinkInHandles) return true;
+  const t = (opts.frame - opts.since) / opts.fps;
+  return t < 0 || t % CARET_BLINK_SEC < CARET_BLINK_SEC / 2;
+};
+
+export const Caret: React.FC<{ caret: CaretState; colour: string; visible: boolean }> = ({ caret, colour, visible }) =>
+  visible ? (
+    <div
+      style={{
+        position: 'absolute',
+        left: caret.x - 1,
+        top: caret.y,
+        width: 2,
+        height: caret.height,
+        borderRadius: 1,
+        background: colour,
+      }}
+    />
+  ) : null;

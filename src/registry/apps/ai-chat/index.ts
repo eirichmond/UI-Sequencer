@@ -2,6 +2,7 @@ import { defineApp } from '../../types';
 import { aiChatSchema, type AiChatProps } from './schema';
 import { aiChatLayout } from './layout';
 import { AiChat } from './AiChat';
+import { PALETTES } from './styles';
 
 export default defineApp<AiChatProps>({
   id: 'ai-chat',
@@ -26,5 +27,6 @@ export default defineApp<AiChatProps>({
     { name: 'messageList', kind: 'region', label: 'Message list' },
   ],
   layout: aiChatLayout,
+  caretColour: (style) => PALETTES[style]?.accent ?? PALETTES.light.accent,
   Component: AiChat,
 });

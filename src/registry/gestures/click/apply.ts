@@ -1,8 +1,9 @@
 import { interpolate } from 'remotion';
 import type { GestureContext, SceneState } from '../../types';
 import type { ClickProps } from './schema';
+import { caretFor } from '../../../text/caret';
 
-export const applyClick = ({ progress, props, target, prev }: GestureContext<ClickProps>): SceneState => {
+export const applyClick = ({ progress, props, target, prev, frame, startFrame, durationFrames }: GestureContext<ClickProps>): SceneState => {
   const { pressAt, releaseAt } = props;
   const release = Math.max(pressAt + 0.01, releaseAt);
   // Press eases down over a short ramp, holds, then releases.
@@ -20,7 +21,15 @@ export const applyClick = ({ progress, props, target, prev }: GestureContext<Cli
 
   const app = { ...prev.app };
   if (target && props.pressTarget && target.kind === 'button') app.pressed = isDown ? target.name : undefined;
-  if (target && props.focusTarget && clicked && target.kind !== 'button') app.focused = target.name;
+  let caret = prev.caret;
+  if (target && props.focusTarget && clicked && target.kind !== 'button') {
+    app.focused = target.name;
+    // Focusing a text input puts the caret at the end of its text.
+    if (target.kind === 'text-input') {
+      const since = startFrame + Math.round(pressAt * durationFrames);
+      caret = caretFor(target, app.inputs[target.name] ?? '', Math.min(frame, since));
+    }
+  }
 
   const effects = [...prev.effects];
   if (props.ripple && clicked) {
@@ -32,6 +41,7 @@ export const applyClick = ({ progress, props, target, prev }: GestureContext<Cli
     ...prev,
     cursor: { ...prev.cursor, pressed: isDown, press: Math.max(0, Math.min(1, press)) },
     app,
+    caret,
     effects,
   };
 };

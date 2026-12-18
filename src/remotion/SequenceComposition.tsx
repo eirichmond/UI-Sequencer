@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { useCurrentFrame } from 'remotion';
 import { Desktop } from '../scene/Desktop';
 import { Window } from '../scene/Window';
-import { Cursor, Effects } from '../scene/Cursor';
+import { Caret, caretVisible, Cursor, Effects } from '../scene/Cursor';
 import { DEFAULT_WINDOW_RECT } from '../scene/ui';
 import type { SequenceRenderProps } from '../lib/resolve';
 import { sceneContext, stateAtFrame } from '../engine/state';
@@ -18,6 +18,9 @@ export const SequenceComposition: React.FC<SequenceRenderProps> = ({ scene, sequ
   const state = stateAtFrame(ctx, start, frame);
   const { app, layout } = ctx;
   const dark = sequence.appStyle === 'dark';
+  const t = ctx.timeline;
+  const inHandle = frame < t.inFrames || frame >= t.inFrames + t.actionFrames;
+  const caret = state.caret && state.app.focused === state.caret.target ? state.caret : undefined;
 
   return (
     <Desktop
@@ -26,6 +29,19 @@ export const SequenceComposition: React.FC<SequenceRenderProps> = ({ scene, sequ
       appLabel={app && layout ? layout.title : 'Finder'}
       overlay={
         <>
+          {caret ? (
+            <Caret
+              caret={caret}
+              colour={app?.caretColour?.(sequence.appStyle) ?? '#3b82f6'}
+              visible={caretVisible({
+                frame,
+                since: caret.since,
+                fps: scene.fps,
+                inHandle,
+                blinkInHandles: scene.blinkCaretInHandles,
+              })}
+            />
+          ) : null}
           <Effects effects={state.effects} />
           <Cursor cursor={state.cursor} />
         </>

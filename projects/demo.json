@@ -11,20 +11,39 @@
   "sequences": [
     {
       "id": "seq-ai-chat",
-      "name": "AI chat click to prompt",
+      "name": "AI chat prompt and reply",
       "appId": "ai-chat",
       "renderMode": "perfect",
       "appStyle": "light",
-      "durationSec": 4,
+      "durationSec": 13,
       "handles": { "inSec": 1, "outSec": 1 },
       "cursorStart": { "mode": "position", "x": 1500, "y": 420 },
       "cameraStart": { "mode": "full" },
       "appProps": {},
       "actions": [
-        { "id": "a1", "gestureId": "cursor-move", "target": "promptInput", "weight": 2, "props": { "anchorX": 0.25 } },
-        { "id": "a2", "gestureId": "click", "target": "promptInput", "weight": 1, "props": {} },
-        { "id": "a3", "gestureId": "cursor-move", "target": "sendButton", "weight": 1.5, "props": {} },
-        { "id": "a4", "gestureId": "click", "target": "sendButton", "weight": 1, "props": {} }
+        { "id": "move-to-prompt", "gestureId": "cursor-move", "target": "promptInput", "weight": 1, "props": { "anchorX": 0.3 } },
+        { "id": "click-prompt", "gestureId": "click", "target": "promptInput", "weight": 0.5, "props": {} },
+        {
+          "id": "type-prompt",
+          "gestureId": "type-text",
+          "target": "promptInput",
+          "weight": 1,
+          "props": {
+            "text": "Write a short, friendly blurb for my WordPress plugin that schedules social posts, then suggest three names for it.",
+            "cps": 22,
+            "typos": true
+          }
+        },
+        { "id": "move-to-send", "gestureId": "cursor-move", "target": "sendButton", "weight": 0.6, "props": {} },
+        { "id": "click-send", "gestureId": "click", "target": "sendButton", "weight": 0.4, "props": {} },
+        {
+          "id": "reply",
+          "gestureId": "chat-message",
+          "weight": 1,
+          "props": {
+            "reply": "Here's a blurb you can use:\n\nPlan once, post everywhere. Schedule your social updates straight from the WordPress editor, pick the perfect time, and let your posts go out while you get on with your day.\n\nName ideas: PostPilot, Queueberry, Social Clock."
+          }
+        }
       ]
     }
   ]

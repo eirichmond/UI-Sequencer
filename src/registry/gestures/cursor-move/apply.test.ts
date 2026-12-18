@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyCursorMove, arcPoint, cursorMoveEnd } from './apply';
 import type { SceneState } from '../../types';
 import type { CursorMoveProps } from './schema';
+import { gestureCtx } from '../testing';
 
 const prev: SceneState = {
   cursor: { x: 0, y: 0, visible: true, pressed: false, press: 0, kind: 'arrow' },
@@ -10,16 +11,8 @@ const prev: SceneState = {
   effects: [],
 };
 const props: CursorMoveProps = { x: 400, y: 200, anchorX: 0.5, anchorY: 0.5, easing: 'linear', arc: 0, cursorOnArrive: 'auto' };
-const ctx = (progress: number, over: Partial<Parameters<typeof applyCursorMove>[0]> = {}) => ({
-  progress,
-  frame: 0,
-  fps: 30,
-  durationFrames: 30,
-  props,
-  prev,
-  seed: 's',
-  ...over,
-});
+const ctx = (progress: number, over: Partial<Parameters<typeof applyCursorMove>[0]> = {}) =>
+  gestureCtx(props, { progress, prev, ...over });
 
 describe('cursor-move', () => {
   it('starts at the previous position and ends exactly at x/y', () => {

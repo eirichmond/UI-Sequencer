@@ -25,6 +25,9 @@ export type Timeline = SequenceFrames & {
   warnings: TimingWarning[];
 };
 
+/** The seed for an action's random(): stable across renders and edits elsewhere. */
+export const actionSeed = (sequenceId: string, actionId: string) => `${sequenceId}:${actionId}`;
+
 /** Fills in defaults and validates an action's props against its gesture. */
 export const gestureProps = (gesture: GestureModule, action: Action) => {
   const parsed = gesture.schema.safeParse({ ...(gesture.defaultProps as object), ...action.props });
@@ -46,7 +49,7 @@ export const buildTimeline = (sequence: Sequence, fps: number): Timeline => {
     }
     const r = gestureProps(gesture, action);
     if (!r.ok) warnings.push({ kind: 'invalid-props', actionId: action.id, message: r.message });
-    const minSec = gesture.minDurationSec?.(r.props as never) ?? 0;
+    const minSec = gesture.minDurationSec?.(r.props as never, actionSeed(sequence.id, action.id)) ?? 0;
     return { action, gesture, props: r.props, minFrames: Math.ceil(minSec * fps - 1e-9) };
   });
 

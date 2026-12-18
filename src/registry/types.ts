@@ -1,5 +1,6 @@
 import type React from 'react';
 import type { ZodType } from 'zod';
+import type { TextStyle } from '../text/layout';
 
 /** A rectangle in desktop coordinates (1920x1080 space). */
 export type Rect = { x: number; y: number; w: number; h: number };
@@ -13,8 +14,9 @@ export type TargetDef = {
   label?: string;
 };
 
-/** A target resolved to screen coordinates for the current sequence. */
-export type TargetRect = Rect & { name: string; kind: TargetKind };
+/** A target resolved to screen coordinates for the current sequence. Text
+ *  inputs carry the text style their content is drawn in. */
+export type TargetRect = Rect & { name: string; kind: TargetKind; textStyle?: TextStyle };
 
 export type ChatMessage = {
   id: string;
@@ -22,6 +24,10 @@ export type ChatMessage = {
   text: string;
   /** For a streaming reply: how many characters are visible so far. */
   visibleChars?: number;
+  /** Shown as a "thinking" indicator instead of text. */
+  thinking?: boolean;
+  /** 0..1 phase of the thinking dots, set by the gesture (apps never animate). */
+  thinkingPhase?: number;
 };
 
 /** What an app shows. Produced by gestures, never by the app itself. */
@@ -48,14 +54,24 @@ export type CursorState = {
   kind: CursorKind;
 };
 
+export type CaretState = {
+  x: number;
+  y: number;
+  height: number;
+  /** The text-input target it's in. */
+  target: string;
+  /** Clip frame of the last change (keystroke), so it stays solid while typing. */
+  since: number;
+};
+
 export type CameraState = { zoom: number; centreX: number; centreY: number };
 
 export type Effect = { kind: 'ripple'; x: number; y: number; progress: number };
 
 export type SceneState = {
   cursor: CursorState;
-  /** Set while a text input is focused. */
-  caret?: { x: number; y: number; height: number };
+  /** Set while a text input is focused. Desktop coordinates. */
+  caret?: CaretState;
   camera: CameraState;
   app: AppState;
   effects: Effect[];
@@ -65,8 +81,11 @@ export type AppLayout = {
   /** The window's rect on the desktop. */
   window: Rect;
   title: string;
-  /** Every target's rect, in desktop coordinates. Static for a given set of props. */
+  /** Every target's rect, in desktop coordinates. Static for a given set of props.
+   *  For text inputs this is the text area itself (inside any padding). */
   targets: Record<string, Rect>;
+  /** Text style for each text-input target. */
+  textStyles?: Record<string, TextStyle>;
 };
 
 export type RenderMode = 'perfect' | 'simple';
@@ -88,6 +107,8 @@ export type AppModule<P = Record<string, unknown>> = {
   targets: TargetDef[];
   /** Pure: where the window and its targets are. Used by gestures and the camera. */
   layout: (props: P) => AppLayout;
+  /** Caret colour for a style. */
+  caretColour?: (style: string) => string;
   /** Optional state before any action runs. */
   initialState?: (props: P) => Partial<AppState>;
   /** Renders the window's content area. The window frame is drawn for it. */
@@ -106,6 +127,10 @@ export type GestureContext<P> = {
   target?: TargetRect;
   /** State at the end of the previous action. */
   prev: SceneState;
+  /** Looks up any of the app's targets, e.g. the input a chat message clears. */
+  targetByName: (name: string) => TargetRect | undefined;
+  /** First clip frame of this action. */
+  startFrame: number;
   /** Stable seed for this action, for remotion's random(). */
   seed: string;
 };
@@ -117,8 +142,9 @@ export type GestureModule<P = Record<string, unknown>> = {
   defaultProps: P;
   needsTarget: boolean;
   allowedTargetKinds?: TargetKind[];
-  /** Shortest time this action can take with these props. */
-  minDurationSec?: (props: P) => number;
+  /** Shortest time this action can take with these props. `seed` is the
+   *  same one apply() gets, for gestures with seeded timing. */
+  minDurationSec?: (props: P, seed: string) => number;
   /** Pure: given progress through this action, return the new scene state. */
   apply: (ctx: GestureContext<P>) => SceneState;
 };
