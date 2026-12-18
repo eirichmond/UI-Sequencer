@@ -3,8 +3,9 @@
 Make screen-recording-style clips of Mac apps without recording a screen.
 Built with Remotion v4, Vite, React and TypeScript. See `PRD.md` for the full brief.
 
-**Status: phase 1 (skeleton).** Desktop scene, blank window, Player preview,
-render server, MP4 export. Apps, gestures, cursor and camera come in later phases.
+**Status: phase 2 (registries + cursor).** App and gesture registries, the
+AI chat app, cursor-move and click gestures, the timing/weight engine with
+minimum-duration warnings, and handles. Typing, camera and Simple mode come next.
 
 ## Requirements
 
@@ -42,7 +43,10 @@ Edit a field on the right, the preview updates. **Export** writes MP4s to
 projects/*.json        the project (single source of truth, validated by src/schema/project.ts)
 src/schema/            Zod schema for Project, Sequence, Action, CameraMove
 src/lib/               pure helpers: timing (seconds -> frames, handles), start-state resolution, export naming
-src/scene/             desktop: wallpaper, menu bar, dock, window frame, fonts
+src/registry/apps/     one folder per Perfect app (index.ts registers it); apps/index.ts lists them
+src/registry/gestures/ one folder per gesture; gestures/index.ts lists them
+src/engine/            timing (weights, minimums), and stateAtFrame: the pure scene state at any frame
+src/scene/             desktop: wallpaper, menu bar, dock, window frame, SVG cursor, fonts
 src/remotion/          compositions: Sequence (one clip) and AllSequences (hard cuts via <Series>)
 src/editor/            Vite + React editor: Player preview, settings panel, export dialog (Zustand store)
 server/                Express render server: bundles src/remotion, renderMedia, progress over SSE
@@ -66,6 +70,13 @@ Key decisions:
   resolved before rendering).
 - **Fonts** load from `public/fonts` through `@remotion/fonts`, so the renderer
   waits for them.
+
+- **Targets** come from a static layout map per app (`layout.ts`), in desktop
+  coordinates. The app's component positions its elements from the same
+  numbers, so a gesture always lands where the element is drawn.
+- **State is recomputed from scratch for every frame** (`src/engine/state.ts`):
+  finished actions run at progress 1, the current one at its progress. No
+  frame depends on an earlier one.
 
 ## Folders you'll fill
 

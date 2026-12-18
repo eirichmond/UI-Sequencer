@@ -3,7 +3,10 @@ import { RESOLUTIONS, type Project } from '../schema/project';
 import { sequenceFrames } from '../lib/timing';
 import { useEditor } from './store';
 import { api } from './api';
-import { CheckboxField, NumberField, Section, SelectField, TextField } from './fields';
+import { CheckboxField, FieldRow, NumberField, Section, SelectField, TextField } from './fields';
+import { appList, appRegistry } from '../registry/apps';
+import { AutoForm } from './AutoForm';
+import { ActionList } from './ActionList';
 
 /** Map of "path.to.field" -> first error message, for inline errors. */
 export type Issues = Record<string, string>;
@@ -18,6 +21,7 @@ export const Panel: React.FC<{ project: Project; issues: Issues }> = ({ project,
   const seqIndex = Math.max(0, project.sequences.findIndex((s) => s.id === selectedSequenceId));
   const seq = project.sequences[seqIndex];
   const sp = `sequences.${seqIndex}`;
+  const app = seq ? appRegistry()[seq.appId] : undefined;
   const resKey = `${project.width}x${project.height}`;
 
   return (
@@ -95,13 +99,47 @@ export const Panel: React.FC<{ project: Project; issues: Issues }> = ({ project,
             onChange={(name) => updateSequence(seq.id, { name })}
             error={issues[`${sp}.name`]}
           />
+          <div className="grid grid-cols-[1fr_auto] items-end gap-2">
+            <SelectField
+              label="App"
+              value={seq.appId}
+              options={[
+                ...(app ? [] : [{ value: seq.appId, label: `Unknown: ${seq.appId}` }]),
+                ...appList().map((a) => ({ value: a.id, label: a.label })),
+              ]}
+              onChange={(appId) => {
+                const next = appRegistry()[appId];
+                updateSequence(seq.id, {
+                  appId,
+                  appProps: {},
+                  appStyle: next?.styles[0]?.id ?? 'light',
+                  renderMode: next?.modes.includes(seq.renderMode) ? seq.renderMode : (next?.modes[0] ?? 'perfect'),
+                });
+              }}
+            />
+            <div className="flex overflow-hidden rounded-md border border-zinc-700 text-sm">
+              {(['perfect', 'simple'] as const).map((m) => {
+                const supported = app?.modes.includes(m) ?? false;
+                return (
+                  <button
+                    key={m}
+                    disabled={!supported}
+                    title={supported ? undefined : `${app?.label ?? 'This app'} has no ${m} mode`}
+                    onClick={() => updateSequence(seq.id, { renderMode: m })}
+                    className={`px-2.5 py-1 capitalize disabled:cursor-not-allowed disabled:opacity-30 ${
+                      seq.renderMode === m ? 'bg-zinc-200 text-zinc-900' : 'hover:bg-zinc-800'
+                    }`}
+                  >
+                    {m}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <SelectField
             label="App style"
             value={seq.appStyle}
-            options={[
-              { value: 'light', label: 'Light' },
-              { value: 'dark', label: 'Dark' },
-            ]}
+            options={(app?.styles ?? [{ id: seq.appStyle, label: seq.appStyle }]).map((st) => ({ value: st.id, label: st.label }))}
             onChange={(appStyle) => updateSequence(seq.id, { appStyle })}
           />
           <NumberField
@@ -128,6 +166,23 @@ export const Panel: React.FC<{ project: Project; issues: Issues }> = ({ project,
             Clip length {(sequenceFrames(seq, project.fps).total / project.fps).toFixed(2)}s (
             {sequenceFrames(seq, project.fps).total} frames)
           </p>
+          {app ? (
+            <FieldRow label="App settings">
+              <div className="rounded-md bg-zinc-950/60 p-2">
+                <AutoForm
+                  schema={app.schema}
+                  value={{ ...(app.defaultProps as object), ...seq.appProps }}
+                  onChange={(appProps) => updateSequence(seq.id, { appProps })}
+                />
+              </div>
+            </FieldRow>
+          ) : null}
+        </Section>
+      ) : null}
+
+      {seq ? (
+        <Section title="Actions">
+          <ActionList project={project} sequence={seq} />
         </Section>
       ) : null}
     </div>

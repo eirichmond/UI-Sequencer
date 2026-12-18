@@ -1,0 +1,77 @@
+import type { Sequence } from '../schema/project';
+import type { ResolvedStart } from '../lib/resolve';
+import { appRegistry } from '../registry/apps';
+import { emptyAppState, type AppLayout, type AppModule, type SceneState, type TargetRect } from '../registry/types';
+import { buildTimeline, type Timeline } from './timeline';
+
+export type SceneContext = {
+  sequence: Sequence;
+  fps: number;
+  app: AppModule | undefined;
+  appProps: Record<string, unknown>;
+  layout: AppLayout | undefined;
+  timeline: Timeline;
+};
+
+/** Parses the app's props (defaults filled in). Invalid props fall back to defaults. */
+export const appPropsFor = (app: AppModule, sequence: Sequence): Record<string, unknown> => {
+  const r = app.schema.safeParse({ ...(app.defaultProps as object), ...sequence.appProps });
+  return (r.success ? r.data : app.defaultProps) as Record<string, unknown>;
+};
+
+export const sceneContext = (sequence: Sequence, fps: number): SceneContext => {
+  const app = appRegistry()[sequence.appId];
+  const appProps = app ? appPropsFor(app, sequence) : {};
+  return {
+    sequence,
+    fps,
+    app,
+    appProps,
+    layout: app?.layout(appProps),
+    timeline: buildTimeline(sequence, fps),
+  };
+};
+
+export const resolveTarget = (ctx: SceneContext, name: string | undefined): TargetRect | undefined => {
+  if (!name || !ctx.app || !ctx.layout) return undefined;
+  const def = ctx.app.targets.find((t) => t.name === name);
+  const rect = ctx.layout.targets[name];
+  return def && rect ? { ...rect, name, kind: def.kind } : undefined;
+};
+
+export const initialState = (ctx: SceneContext, start: ResolvedStart): SceneState => ({
+  cursor: { x: start.cursor.x, y: start.cursor.y, visible: start.cursor.visible, pressed: false, press: 0, kind: 'arrow' },
+  camera: { ...start.camera },
+  app: { ...emptyAppState(), ...(ctx.app?.initialState?.(ctx.appProps as never) ?? {}) },
+  effects: [],
+});
+
+/**
+ * Pure: the scene at a frame. Runs every finished action at progress 1, the
+ * current one at its progress, and stops. Nothing depends on earlier frames,
+ * so any frame can be rendered on its own, in any order.
+ */
+export const stateAtFrame = (ctx: SceneContext, start: ResolvedStart, frame: number): SceneState => {
+  let state = initialState(ctx, start);
+  for (const t of ctx.timeline.actions) {
+    if (frame < t.start || !t.gesture) break;
+    const progress = t.frames <= 0 ? 1 : Math.min(1, (frame - t.start + 1) / t.frames);
+    // Effects (ripples) belong to the action that made them.
+    state = t.gesture.apply({
+      progress,
+      frame,
+      fps: ctx.fps,
+      durationFrames: t.frames,
+      props: t.props,
+      target: resolveTarget(ctx, t.action.target),
+      prev: { ...state, effects: [] },
+      seed: `${ctx.sequence.id}:${t.action.id}`,
+    });
+    if (progress < 1) break;
+  }
+  return state;
+};
+
+/** The state after every action has finished: what the out-handle holds. */
+export const finalState = (ctx: SceneContext, start: ResolvedStart): SceneState =>
+  stateAtFrame(ctx, start, ctx.timeline.total + 1);

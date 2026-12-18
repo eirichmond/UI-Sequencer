@@ -10,17 +10,22 @@
   "blinkCaretInHandles": false,
   "sequences": [
     {
-      "id": "seq-1",
-      "name": "Blank window",
-      "appId": "blank",
+      "id": "seq-ai-chat",
+      "name": "AI chat click to prompt",
+      "appId": "ai-chat",
       "renderMode": "perfect",
       "appStyle": "light",
-      "durationSec": 3,
+      "durationSec": 4,
       "handles": { "inSec": 1, "outSec": 1 },
-      "cursorStart": { "mode": "position", "x": 960, "y": 600 },
+      "cursorStart": { "mode": "position", "x": 1500, "y": 420 },
       "cameraStart": { "mode": "full" },
       "appProps": {},
-      "actions": []
+      "actions": [
+        { "id": "a1", "gestureId": "cursor-move", "target": "promptInput", "weight": 2, "props": { "anchorX": 0.25 } },
+        { "id": "a2", "gestureId": "click", "target": "promptInput", "weight": 1, "props": {} },
+        { "id": "a3", "gestureId": "cursor-move", "target": "sendButton", "weight": 1.5, "props": {} },
+        { "id": "a4", "gestureId": "click", "target": "sendButton", "weight": 1, "props": {} }
+      ]
     }
   ]
 }

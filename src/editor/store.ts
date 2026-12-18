@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { projectSchema, type Project, type Sequence } from '../schema/project';
+import { projectSchema, type Action, type Project, type Sequence } from '../schema/project';
 
 export type PreviewMode = 'selected' | 'all';
 
@@ -17,9 +17,23 @@ type EditorState = {
   updateProject: (patch: Partial<Project>) => void;
   updateSequence: (id: string, patch: Partial<Sequence>) => void;
   selectSequence: (id: string) => void;
+  selectedActionId: string | null;
+  selectAction: (id: string | null) => void;
+  addAction: (sequenceId: string, gestureId: string) => void;
+  updateAction: (sequenceId: string, actionId: string, patch: Partial<Action>) => void;
+  removeAction: (sequenceId: string, actionId: string) => void;
+  duplicateAction: (sequenceId: string, actionId: string) => void;
+  moveAction: (sequenceId: string, actionId: string, delta: -1 | 1) => void;
   setPreviewMode: (mode: PreviewMode) => void;
   markSaved: () => void;
 };
+
+export const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+
+const mapActions = (p: Project, sequenceId: string, fn: (a: Action[]) => Action[]): Project => ({
+  ...p,
+  sequences: p.sequences.map((q) => (q.id === sequenceId ? { ...q, actions: fn(q.actions) } : q)),
+});
 
 const withProject = (s: Pick<EditorState, 'validProject'>, project: Project) => ({
   project,
@@ -46,7 +60,62 @@ export const useEditor = create<EditorState>((set) => ({
           })
         : s,
     ),
-  selectSequence: (id) => set({ selectedSequenceId: id }),
+  selectSequence: (id) => set({ selectedSequenceId: id, selectedActionId: null }),
+  selectedActionId: null,
+  selectAction: (selectedActionId) => set({ selectedActionId }),
+  addAction: (sequenceId, gestureId) => {
+    const id = newId('a');
+    set((s) =>
+      s.project
+        ? {
+            ...withProject(s, mapActions(s.project, sequenceId, (a) => [...a, { id, gestureId, weight: 1, props: {} }])),
+            selectedActionId: id,
+          }
+        : s,
+    );
+  },
+  updateAction: (sequenceId, actionId, patch) =>
+    set((s) =>
+      s.project
+        ? withProject(s, mapActions(s.project, sequenceId, (a) => a.map((x) => (x.id === actionId ? { ...x, ...patch } : x))))
+        : s,
+    ),
+  removeAction: (sequenceId, actionId) =>
+    set((s) =>
+      s.project ? withProject(s, mapActions(s.project, sequenceId, (a) => a.filter((x) => x.id !== actionId))) : s,
+    ),
+  duplicateAction: (sequenceId, actionId) => {
+    const id = newId('a');
+    set((s) =>
+      s.project
+        ? {
+            ...withProject(
+              s,
+              mapActions(s.project, sequenceId, (a) =>
+                a.flatMap((x) => (x.id === actionId ? [x, { ...structuredClone(x), id }] : [x])),
+              ),
+            ),
+            selectedActionId: id,
+          }
+        : s,
+    );
+  },
+  moveAction: (sequenceId, actionId, delta) =>
+    set((s) =>
+      s.project
+        ? withProject(
+            s,
+            mapActions(s.project, sequenceId, (a) => {
+              const i = a.findIndex((x) => x.id === actionId);
+              const j = i + delta;
+              if (i < 0 || j < 0 || j >= a.length) return a;
+              const out = [...a];
+              [out[i], out[j]] = [out[j], out[i]];
+              return out;
+            }),
+          )
+        : s,
+    ),
   setPreviewMode: (previewMode) => set({ previewMode }),
   markSaved: () => set({ dirty: false }),
 }));

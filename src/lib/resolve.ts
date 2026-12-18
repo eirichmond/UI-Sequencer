@@ -1,4 +1,5 @@
 import { DESKTOP_HEIGHT, DESKTOP_WIDTH, type Project, type Sequence } from '../schema/project';
+import { finalState, sceneContext } from '../engine/state';
 
 /** Concrete starting state for one sequence. `match-previous` is resolved in
  *  the editor before rendering, so a composition never reads another sequence. */
@@ -32,15 +33,21 @@ export const sceneSettings = (project: Project): SceneSettings => ({
   blinkCaretInHandles: project.blinkCaretInHandles,
 });
 
-/** Final state of a sequence. Until gestures exist (phase 2+), nothing moves,
- *  so the end state is the start state. */
-const endState = (start: ResolvedStart): ResolvedStart => start;
+/** Where a sequence leaves the cursor and camera after its last action. */
+export const endState = (project: Project, seq: Sequence, start: ResolvedStart): ResolvedStart => {
+  const end = finalState(sceneContext(seq, project.fps), start);
+  return {
+    cursor: { x: end.cursor.x, y: end.cursor.y, visible: end.cursor.visible },
+    camera: { ...end.camera },
+    notices: [],
+  };
+};
 
 /** Resolves every sequence's starting state in order. */
 export const resolveStarts = (project: Project): ResolvedStart[] => {
   const out: ResolvedStart[] = [];
   project.sequences.forEach((seq, i) => {
-    const prev = i > 0 ? endState(out[i - 1]) : null;
+    const prev = i > 0 ? endState(project, project.sequences[i - 1], out[i - 1]) : null;
     const notices: string[] = [];
 
     let cursor: ResolvedStart['cursor'];

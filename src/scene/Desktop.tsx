@@ -21,7 +21,9 @@ export const Desktop: React.FC<{
   clockTime: string;
   appLabel: string;
   children?: React.ReactNode;
-}> = ({ wallpaper, clockTime, appLabel, children }) => (
+  /** Drawn above the menu bar and dock: cursor and click effects. */
+  overlay?: React.ReactNode;
+}> = ({ wallpaper, clockTime, appLabel, children, overlay }) => (
   <AbsoluteFill
     className="usb-scene"
     style={{
@@ -46,5 +48,6 @@ export const Desktop: React.FC<{
     {children}
     <MenuBar appLabel={appLabel} clockTime={clockTime} />
     <Dock />
+    {overlay}
   </AbsoluteFill>
 );
