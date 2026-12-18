@@ -1,0 +1,79 @@
+{
+  "id": "my-app",
+  "label": "My app",
+  "images": [
+    {
+      "style": "light",
+      "file": "light-1dd5ba7e28.png"
+    }
+  ],
+  "width": 2938,
+  "height": 1840,
+  "pixelRatio": 2,
+  "showWindowFrame": false,
+  "hotspots": [
+    {
+      "name": "input1",
+      "kind": "text-input",
+      "rect": {
+        "x": 1669,
+        "y": 630,
+        "w": 709,
+        "h": 61
+      },
+      "textStyle": {
+        "fontFamily": "Inter",
+        "fontSizePx": 27,
+        "fontWeight": 400,
+        "color": "#1f1f1f",
+        "lineHeight": 1.4,
+        "paddingPx": {
+          "top": 11,
+          "left": 16
+        }
+      }
+    },
+    {
+      "name": "input2",
+      "kind": "text-input",
+      "rect": {
+        "x": 1730,
+        "y": 716,
+        "w": 687,
+        "h": 59
+      },
+      "textStyle": {
+        "fontFamily": "Inter",
+        "fontSizePx": 27,
+        "fontWeight": 400,
+        "color": "#1f1f1f",
+        "lineHeight": 1.4,
+        "paddingPx": {
+          "top": 11,
+          "left": 16
+        }
+      }
+    },
+    {
+      "name": "input3",
+      "kind": "text-input",
+      "rect": {
+        "x": 1647,
+        "y": 801,
+        "w": 1064,
+        "h": 68
+      },
+      "textStyle": {
+        "fontFamily": "Inter",
+        "fontSizePx": 30,
+        "fontWeight": 400,
+        "color": "#1f1f1f",
+        "lineHeight": 1.4,
+        "paddingPx": {
+          "top": 13,
+          "left": 16
+        }
+      }
+    }
+  ]
+}
