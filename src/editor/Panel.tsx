@@ -6,6 +6,8 @@ import { api } from './api';
 import { CheckboxField, FieldRow, NumberField, Section, SelectField, TextField } from './fields';
 import { appChoices, codedApp, resolveApp } from '../registry/apps';
 import { ResolutionNotes } from './ResolutionNotes';
+import { SequenceList } from './SequenceList';
+import { StartSettings } from './StartSettings';
 import { AutoForm } from './AutoForm';
 import { ActionList } from './ActionList';
 
@@ -13,7 +15,7 @@ import { ActionList } from './ActionList';
 export type Issues = Record<string, string>;
 
 export const Panel: React.FC<{ project: Project; issues: Issues }> = ({ project, issues }) => {
-  const { selectedSequenceId, updateProject, updateSequence, selectSequence, library, openHotspotEditor } = useEditor();
+  const { selectedSequenceId, updateProject, updateSequence, library, openHotspotEditor } = useEditor();
   const [wallpapers, setWallpapers] = useState<string[]>([project.wallpaper]);
   useEffect(() => {
     api.listWallpapers().then(setWallpapers).catch(() => undefined);
@@ -79,21 +81,7 @@ export const Panel: React.FC<{ project: Project; issues: Issues }> = ({ project,
       </Section>
 
       <Section title="Sequences">
-        <ul className="space-y-1">
-          {project.sequences.map((s, i) => (
-            <li key={s.id}>
-              <button
-                onClick={() => selectSequence(s.id)}
-                className={`w-full rounded-md px-2 py-1.5 text-left text-sm ${
-                  s.id === seq?.id ? 'bg-sky-600 text-white' : 'text-zinc-300 hover:bg-zinc-800'
-                }`}
-              >
-                {String(i + 1).padStart(2, '0')} {s.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <p className="text-xs text-zinc-500">Adding, reordering and duplicating sequences arrives in phase 6.</p>
+        <SequenceList project={project} />
       </Section>
 
       {seq ? (
@@ -203,6 +191,7 @@ export const Panel: React.FC<{ project: Project; issues: Issues }> = ({ project,
             Clip length {(sequenceFrames(seq, project.fps).total / project.fps).toFixed(2)}s (
             {sequenceFrames(seq, project.fps).total} frames)
           </p>
+          <StartSettings project={project} index={seqIndex} />
           <ResolutionNotes project={project} index={seqIndex} />
           {app && Object.keys(app.defaultProps as object).length > 0 ? (
             <FieldRow label="App settings">

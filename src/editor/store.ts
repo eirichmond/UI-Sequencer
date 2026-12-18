@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { projectSchema, type Action, type Project, type Sequence } from '../schema/project';
 import type { ScreenshotLibrary } from '../registry/apps/screenshot/schema';
+import { duplicateSequence, insertSequence, moveSequence, removeSequence } from './sequences';
 
 export type PreviewMode = 'selected' | 'all';
 
@@ -18,6 +19,10 @@ type EditorState = {
   updateProject: (patch: Partial<Project>) => void;
   updateSequence: (id: string, patch: Partial<Sequence>) => void;
   selectSequence: (id: string) => void;
+  addSequence: (seq: Sequence) => void;
+  duplicateSequence: (id: string) => void;
+  removeSequence: (id: string) => void;
+  moveSequence: (id: string, to: number) => void;
   selectedActionId: string | null;
   selectAction: (id: string | null) => void;
   addAction: (sequenceId: string, gestureId: string) => void;
@@ -69,6 +74,29 @@ export const useEditor = create<EditorState>((set) => ({
         : s,
     ),
   selectSequence: (id) => set({ selectedSequenceId: id, selectedActionId: null }),
+  addSequence: (seq) =>
+    set((s) =>
+      s.project
+        ? { ...withProject(s, insertSequence(s.project, seq, s.selectedSequenceId ?? undefined)), selectedSequenceId: seq.id, selectedActionId: null }
+        : s,
+    ),
+  duplicateSequence: (id) =>
+    set((s) => {
+      if (!s.project) return s;
+      // The first id is the sequence's, the rest are its actions'.
+      let n = 0;
+      const { project, copy } = duplicateSequence(s.project, id, () => newId(n++ === 0 ? 'seq' : 'a'));
+      return copy ? { ...withProject(s, project), selectedSequenceId: copy.id, selectedActionId: null } : s;
+    }),
+  removeSequence: (id) =>
+    set((s) => {
+      if (!s.project) return s;
+      const i = s.project.sequences.findIndex((q) => q.id === id);
+      const project = removeSequence(s.project, id);
+      const next = project.sequences[Math.min(i, project.sequences.length - 1)];
+      return { ...withProject(s, project), selectedSequenceId: next?.id ?? null, selectedActionId: null };
+    }),
+  moveSequence: (id, to) => set((s) => (s.project ? withProject(s, moveSequence(s.project, id, to)) : s)),
   selectedActionId: null,
   selectAction: (selectedActionId) => set({ selectedActionId }),
   addAction: (sequenceId, gestureId) => {

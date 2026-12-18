@@ -1,7 +1,7 @@
 import type { Project } from '../schema/project';
 import { sceneSettings, resolveStarts, type SequenceRenderProps } from '../lib/resolve';
-import { sequenceFrames } from '../lib/timing';
-import { allSequencesFrames, type AllSequencesProps } from '../remotion/AllSequences';
+import { allSequencesFrames, sequenceFrames } from '../lib/timing';
+import type { AllSequencesProps } from '../remotion/AllSequences';
 import type { PreviewMode } from './store';
 import type { ScreenshotLibrary } from '../registry/apps/screenshot/schema';
 

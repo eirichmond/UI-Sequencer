@@ -29,6 +29,17 @@ const markers = (project: Project, mode: PreviewMode, index: number) => {
   return { segments, ticks };
 };
 
+/** Which clip "All sequences" is showing at a frame, e.g. "02 Scroll the list". */
+const playing = (project: Project, frame: number) => {
+  let start = 0;
+  for (const [i, seq] of project.sequences.entries()) {
+    const total = buildTimeline(seq, project.fps).total;
+    if (frame < start + total || i === project.sequences.length - 1) return `${String(i + 1).padStart(2, '0')} ${seq.name}`;
+    start += total;
+  }
+  return '';
+};
+
 /**
  * Where the camera will be framed at the end of the selected action, as % of
  * the canvas. Mapped through the camera at the frame being shown, so it lines
@@ -120,6 +131,7 @@ export const Preview: React.FC<{
             </button>
           ))}
         </div>
+        {mode === 'all' ? <span className="text-xs text-zinc-400">{playing(project, frame)}</span> : null}
         <span className="ml-auto text-xs text-zinc-500">Grey = handles (held still), blue = action</span>
       </div>
       <div className="flex min-h-0 flex-1 items-center justify-center">

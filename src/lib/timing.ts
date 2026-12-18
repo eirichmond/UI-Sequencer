@@ -21,3 +21,7 @@ export const sequenceFrames = (seq: Pick<Sequence, 'durationSec' | 'handles'>, f
   const outFrames = secToFrames(seq.handles.outSec, fps);
   return { inFrames, actionFrames, outFrames, total: inFrames + actionFrames + outFrames };
 };
+
+/** Length of All sequences: every clip back to back. */
+export const allSequencesFrames = (items: { sequence: Pick<Sequence, 'durationSec' | 'handles'>; scene: { fps: number } }[]) =>
+  Math.max(1, items.reduce((sum, item) => sum + sequenceFrames(item.sequence, item.scene.fps).total, 0));

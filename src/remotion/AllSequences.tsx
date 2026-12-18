@@ -17,5 +17,4 @@ export const AllSequences: React.FC<AllSequencesProps> = ({ items }) => (
   </Series>
 );
 
-export const allSequencesFrames = (items: SequenceRenderProps[]) =>
-  Math.max(1, items.reduce((sum, item) => sum + sequenceFrames(item.sequence, item.scene.fps).total, 0));
+export { allSequencesFrames } from '../lib/timing';

@@ -3,12 +3,15 @@
 Make screen-recording-style clips of Mac apps without recording a screen.
 Built with Remotion v4, Vite, React and TypeScript. See `PRD.md` for the full brief.
 
-**Status: phase 5 (Simple mode).** App and gesture registries, the AI chat app,
-cursor-move, click, type-text, chat-message, scroll and camera gestures, the
-timing/weight engine, handles, a blinking caret, the camera (zoom to, follow,
-reset), and Simple mode: screenshot apps built in the hotspot editor with no
-code, plus resolution warnings. `projects/simple-demo.json` runs the demo
-sequence on the sample Inkwell screenshot app. Multiple sequences come next.
+**Status: phase 6 (multiple sequences).** App and gesture registries, the AI
+chat app, cursor-move, click, type-text, chat-message, scroll and camera
+gestures, the timing/weight engine, handles, a blinking caret, the camera (zoom
+to, follow, reset), Simple mode (screenshot apps built in the hotspot editor
+with no code, resolution warnings), and multiple sequences: add, duplicate,
+reorder and delete, cursor and camera start (including match previous), the All
+sequences preview, and numbered per-sequence export. `projects/multi-demo.json`
+is a three-clip example. Remaining Perfect apps (email, spreadsheet, code
+editor) come next.
 
 ## Requirements
 
