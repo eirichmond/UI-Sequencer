@@ -123,9 +123,9 @@ export const Preview: React.FC<{
       <div className="flex min-h-0 flex-1 items-center justify-center">
         <div className="relative w-full overflow-hidden" style={{ aspectRatio: '16 / 9', maxWidth: 'calc((100vh - 190px) * 16 / 9)' }}>
           {input.kind === 'all' ? (
-            <Player ref={playerRef} component={AllSequences} inputProps={input.props} {...common} />
+            <Player key="all" ref={playerRef} component={AllSequences} inputProps={input.props} {...common} />
           ) : (
-            <Player ref={playerRef} component={SequenceComposition} inputProps={input.props} {...common} />
+            <Player key="selected" ref={playerRef} component={SequenceComposition} inputProps={input.props} {...common} />
           )}
           {framing ? (
             // Faint rectangle: what the camera will frame at the end of the selected action.
