@@ -3,3 +3,6 @@ dist
 out
 .DS_Store
 *.tsbuildinfo
+
+# Sync drops from Claude (safe to delete)
+_to_delete/
