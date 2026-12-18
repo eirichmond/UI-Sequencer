@@ -3,7 +3,7 @@
 Make screen-recording-style clips of Mac apps without recording a screen.
 Built with Remotion v4, Vite, React and TypeScript. See `PRD.md` for the full brief.
 
-**Status: phase 8 (editor polish).** App and gesture registries, the
+**Status: all 9 phases built.** App and gesture registries, the
 cursor-move, click, type-text, chat-message, scroll and camera gestures, the
 timing/weight engine, handles, a blinking caret, the camera (zoom to, follow,
 reset), Simple mode (screenshot apps built in the hotspot editor with no code,
@@ -24,7 +24,12 @@ apps, each in light and dark:
   references. Typing into `formulaBar` edits the last clicked cell.
 
 Examples: `projects/three-apps.json` (chat, then code editor, then spreadsheet)
-and `projects/email-demo.json`. Docs (phase 9) come next.
+and `projects/email-demo.json`.
+
+Guides: [adding a gesture](docs/adding-a-gesture.md),
+[adding a Perfect app](docs/adding-a-perfect-app.md),
+[adding a Simple app](docs/adding-a-simple-app.md). `CLAUDE.md` holds the
+architecture and rules for future Claude Code sessions.
 
 ## Requirements
 
