@@ -75,7 +75,9 @@ const Field: React.FC<{
       <NumberField
         label={label + range}
         value={Number(value ?? 0)}
-        step={s.maximum !== undefined && s.maximum <= 1 ? 0.05 : s.type === 'integer' ? 1 : 1}
+        step={s.maximum !== undefined && s.maximum <= 1 ? 0.05 : s.type === 'integer' ? 1 : 0.1}
+        min={s.minimum}
+        max={s.maximum}
         onChange={onChange}
         error={error}
       />

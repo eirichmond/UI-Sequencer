@@ -65,6 +65,8 @@ export const Panel: React.FC<{ project: Project; issues: Issues }> = ({ project,
         />
         <NumberField
           label="Default handle length (seconds)"
+          min={0}
+          max={30}
           value={project.defaultHandleSec}
           onChange={(defaultHandleSec) => updateProject({ defaultHandleSec })}
           error={issues.defaultHandleSec}
@@ -173,6 +175,8 @@ export const Panel: React.FC<{ project: Project; issues: Issues }> = ({ project,
           />
           <NumberField
             label="Duration of the action part (seconds)"
+            min={0.1}
+            max={600}
             value={seq.durationSec}
             onChange={(durationSec) => updateSequence(seq.id, { durationSec })}
             error={issues[`${sp}.durationSec`]}
@@ -180,12 +184,16 @@ export const Panel: React.FC<{ project: Project; issues: Issues }> = ({ project,
           <div className="grid grid-cols-2 gap-3">
             <NumberField
               label="Handle in (s)"
+              min={0}
+              max={30}
               value={seq.handles.inSec}
               onChange={(inSec) => updateSequence(seq.id, { handles: { ...seq.handles, inSec } })}
               error={issues[`${sp}.handles.inSec`]}
             />
             <NumberField
               label="Handle out (s)"
+              min={0}
+              max={30}
               value={seq.handles.outSec}
               onChange={(outSec) => updateSequence(seq.id, { handles: { ...seq.handles, outSec } })}
               error={issues[`${sp}.handles.outSec`]}

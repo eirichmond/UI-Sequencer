@@ -50,6 +50,8 @@ export const CameraSection: React.FC<{ move: CameraMove | undefined; onChange: (
                 label="Zoom % (100 to 400)"
                 value={m.zoomPercent}
                 step={10}
+                min={100}
+                max={400}
                 onChange={(zoomPercent) => set({ zoomPercent })}
                 error={m.zoomPercent < 100 || m.zoomPercent > 400 ? 'Zoom must be 100 to 400%' : undefined}
               />
@@ -80,7 +82,7 @@ export const CameraSection: React.FC<{ move: CameraMove | undefined; onChange: (
                 ]}
                 onChange={(align) => set({ align })}
               />
-              <NumberField label="Padding (px)" step={5} value={m.paddingPx} onChange={(paddingPx) => set({ paddingPx })} />
+              <NumberField label="Padding (px)" step={5} min={0} value={m.paddingPx} onChange={(paddingPx) => set({ paddingPx })} />
               <SelectField label="Easing" value={m.easing} options={[...easingOptions]} onChange={(easing) => set({ easing })} />
               <SelectField label="Timing" value={m.timing} options={[...timingOptions]} onChange={(timing) => set({ timing })} />
             </>
@@ -102,17 +104,21 @@ export const CameraSection: React.FC<{ move: CameraMove | undefined; onChange: (
                 onChange={(on) => set({ zoomPercent: on ? 200 : undefined })}
               />
               {m.zoomPercent !== undefined ? (
-                <NumberField label="Zoom % (100 to 400)" step={10} value={m.zoomPercent} onChange={(zoomPercent) => set({ zoomPercent })} />
+                <NumberField label="Zoom % (100 to 400)" step={10} min={100} max={400} value={m.zoomPercent} onChange={(zoomPercent) => set({ zoomPercent })} />
               ) : null}
               <NumberField
                 label="Dead zone (share of the frame it can move in, 0 to 1)"
                 step={0.05}
+                min={0}
+                max={1}
                 value={m.deadZone}
                 onChange={(deadZone) => set({ deadZone })}
               />
               <NumberField
                 label="Smoothing (0 locked on, 1 lazy)"
                 step={0.05}
+                min={0}
+                max={1}
                 value={m.smoothing}
                 onChange={(smoothing) => set({ smoothing })}
               />

@@ -111,6 +111,7 @@ export const ActionList: React.FC<{ project: Project; sequence: Sequence }> = ({
                 />
                 <NumberField
                   label="Weight (share of the sequence time)"
+                  min={0.1}
                   value={action.weight}
                   onChange={(weight) => updateAction(sequence.id, action.id, { weight })}
                   error={action.weight > 0 ? undefined : 'Weight must be more than 0'}
