@@ -35,4 +35,9 @@ describe('click', () => {
     expect(run(0.1, input).app.focused).toBeUndefined();
     expect(run(0.6, input).app.focused).toBe('promptInput');
   });
+  it('records the click once it lands, latest last', () => {
+    expect(run(0.1).app.clicked).toBeUndefined();
+    const twice = applyClick(gestureCtx(props, { progress: 0.6, target: button, prev: { ...prev, app: { ...prev.app, clicked: ['sendButton', 'promptInput'] } } }));
+    expect(twice.app.clicked).toEqual(['promptInput', 'sendButton']);
+  });
 });

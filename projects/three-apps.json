@@ -1,0 +1,300 @@
+{
+  "id": "three-apps",
+  "name": "Chat, code, spreadsheet",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "wallpaper": "wallpapers/default-gradient.jpg",
+  "clockTime": "Thu 18 Dec  09:41",
+  "defaultHandleSec": 1,
+  "blinkCaretInHandles": false,
+  "sequences": [
+    {
+      "id": "seq-1-chat",
+      "name": "Ask Parley for a plugin",
+      "appId": "ai-chat",
+      "renderMode": "perfect",
+      "appStyle": "light",
+      "durationSec": 10,
+      "handles": {
+        "inSec": 1,
+        "outSec": 1
+      },
+      "cursorStart": {
+        "mode": "position",
+        "x": 1500,
+        "y": 420
+      },
+      "cameraStart": {
+        "mode": "full"
+      },
+      "appProps": {},
+      "actions": [
+        {
+          "id": "move-to-prompt",
+          "gestureId": "cursor-move",
+          "target": "promptInput",
+          "weight": 1,
+          "props": {
+            "anchorX": 0.3
+          },
+          "camera": {
+            "mode": "zoom-to",
+            "zoomPercent": 180,
+            "anchor": "target",
+            "align": "centre",
+            "paddingPx": 40,
+            "easing": "ease-in-out",
+            "timing": "spread"
+          }
+        },
+        {
+          "id": "click-prompt",
+          "gestureId": "click",
+          "target": "promptInput",
+          "weight": 0.5,
+          "props": {}
+        },
+        {
+          "id": "type-prompt",
+          "gestureId": "type-text",
+          "target": "promptInput",
+          "weight": 1,
+          "props": {
+            "text": "Write a WordPress shortcode that shows the current year.",
+            "cps": 22,
+            "typos": true
+          },
+          "camera": {
+            "mode": "follow",
+            "follow": "caret",
+            "deadZone": 0.5,
+            "smoothing": 0.5,
+            "lookAhead": true
+          }
+        },
+        {
+          "id": "move-to-send",
+          "gestureId": "cursor-move",
+          "target": "sendButton",
+          "weight": 0.6,
+          "props": {}
+        },
+        {
+          "id": "click-send",
+          "gestureId": "click",
+          "target": "sendButton",
+          "weight": 0.4,
+          "props": {}
+        },
+        {
+          "id": "reply",
+          "gestureId": "chat-message",
+          "weight": 1,
+          "props": {
+            "reply": "Add this to your plugin:\n\nadd_shortcode( 'year', fn() => gmdate( 'Y' ) );\n\nThen use [year] anywhere in your content."
+          },
+          "camera": {
+            "mode": "reset",
+            "easing": "ease-in-out",
+            "timing": "start"
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq-2-code",
+      "name": "Lathe add shortcode and run tests",
+      "appId": "code-editor",
+      "renderMode": "perfect",
+      "appStyle": "dark",
+      "durationSec": 14,
+      "handles": {
+        "inSec": 1,
+        "outSec": 1
+      },
+      "cursorStart": {
+        "mode": "match-previous"
+      },
+      "cameraStart": {
+        "mode": "match-previous"
+      },
+      "appProps": {},
+      "actions": [
+        {
+          "id": "code-move",
+          "gestureId": "cursor-move",
+          "target": "editor",
+          "weight": 0.8,
+          "props": {},
+          "camera": {
+            "mode": "zoom-to",
+            "zoomPercent": 160,
+            "anchor": "target",
+            "align": "centre",
+            "paddingPx": 40,
+            "easing": "ease-in-out",
+            "timing": "spread"
+          }
+        },
+        {
+          "id": "code-click",
+          "gestureId": "click",
+          "target": "editor",
+          "weight": 0.4,
+          "props": {}
+        },
+        {
+          "id": "code-type",
+          "gestureId": "type-text",
+          "target": "editor",
+          "weight": 1.4,
+          "props": {
+            "text": "add_shortcode( 'year', fn() => gmdate( 'Y' ) );\n",
+            "cps": 24,
+            "typos": false
+          },
+          "camera": {
+            "mode": "follow",
+            "follow": "caret",
+            "deadZone": 0.5,
+            "smoothing": 0.5,
+            "lookAhead": true
+          }
+        },
+        {
+          "id": "term-move",
+          "gestureId": "cursor-move",
+          "target": "terminal",
+          "weight": 0.6,
+          "props": {},
+          "camera": {
+            "mode": "zoom-to",
+            "zoomPercent": 140,
+            "anchor": "target",
+            "align": "centre",
+            "paddingPx": 40,
+            "easing": "ease-in-out",
+            "timing": "spread"
+          }
+        },
+        {
+          "id": "term-click",
+          "gestureId": "click",
+          "target": "terminal",
+          "weight": 0.4,
+          "props": {}
+        },
+        {
+          "id": "term-type",
+          "gestureId": "type-text",
+          "target": "terminal",
+          "weight": 0.8,
+          "props": {
+            "text": "composer test",
+            "cps": 18,
+            "typos": false
+          }
+        },
+        {
+          "id": "term-run",
+          "gestureId": "chat-message",
+          "weight": 1,
+          "props": {
+            "fromInput": "terminal",
+            "reply": "PHPUnit 11.5\n\n....                    4 / 4 (100%)\n\nOK (4 tests, 9 assertions)",
+            "replyDelaySec": 0.6,
+            "showThinking": false,
+            "tokensPerSec": 30
+          },
+          "camera": {
+            "mode": "reset",
+            "easing": "ease-in-out",
+            "timing": "start"
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq-3-sheet",
+      "name": "Tabulate sum the quarter",
+      "appId": "spreadsheet",
+      "renderMode": "perfect",
+      "appStyle": "light",
+      "durationSec": 10,
+      "handles": {
+        "inSec": 1,
+        "outSec": 1
+      },
+      "cursorStart": {
+        "mode": "match-previous"
+      },
+      "cameraStart": {
+        "mode": "match-previous"
+      },
+      "appProps": {},
+      "actions": [
+        {
+          "id": "sheet-move",
+          "gestureId": "cursor-move",
+          "target": "cell:B5",
+          "weight": 1,
+          "props": {},
+          "camera": {
+            "mode": "zoom-to",
+            "zoomPercent": 170,
+            "anchor": "target",
+            "align": "centre",
+            "paddingPx": 40,
+            "easing": "ease-in-out",
+            "timing": "spread"
+          }
+        },
+        {
+          "id": "sheet-click",
+          "gestureId": "click",
+          "target": "cell:B5",
+          "weight": 0.5,
+          "props": {}
+        },
+        {
+          "id": "sheet-type",
+          "gestureId": "type-text",
+          "target": "cell:B5",
+          "weight": 1.2,
+          "props": {
+            "text": "=SUM(B2:B4)",
+            "cps": 10,
+            "typos": false
+          },
+          "camera": {
+            "mode": "follow",
+            "follow": "caret",
+            "deadZone": 0.5,
+            "smoothing": 0.5,
+            "lookAhead": true
+          }
+        },
+        {
+          "id": "sheet-move-c",
+          "gestureId": "cursor-move",
+          "target": "cell:C5",
+          "weight": 0.6,
+          "props": {}
+        },
+        {
+          "id": "sheet-click-c",
+          "gestureId": "click",
+          "target": "cell:C5",
+          "weight": 0.4,
+          "props": {},
+          "camera": {
+            "mode": "reset",
+            "easing": "ease-in-out",
+            "timing": "start"
+          }
+        }
+      ]
+    }
+  ]
+}

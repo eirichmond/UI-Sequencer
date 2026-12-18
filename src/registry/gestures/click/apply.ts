@@ -21,6 +21,7 @@ export const applyClick = ({ progress, props, target, prev, frame, startFrame, d
 
   const app = { ...prev.app };
   if (target && props.pressTarget && target.kind === 'button') app.pressed = isDown ? target.name : undefined;
+  if (target && clicked) app.clicked = [...(prev.app.clicked ?? []).filter((n) => n !== target.name), target.name];
   let caret = prev.caret;
   if (target && props.focusTarget && clicked && target.kind !== 'button') {
     app.focused = target.name;

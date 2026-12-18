@@ -3,15 +3,28 @@
 Make screen-recording-style clips of Mac apps without recording a screen.
 Built with Remotion v4, Vite, React and TypeScript. See `PRD.md` for the full brief.
 
-**Status: phase 6 (multiple sequences).** App and gesture registries, the AI
-chat app, cursor-move, click, type-text, chat-message, scroll and camera
-gestures, the timing/weight engine, handles, a blinking caret, the camera (zoom
-to, follow, reset), Simple mode (screenshot apps built in the hotspot editor
-with no code, resolution warnings), and multiple sequences: add, duplicate,
-reorder and delete, cursor and camera start (including match previous), the All
-sequences preview, and numbered per-sequence export. `projects/multi-demo.json`
-is a three-clip example. Remaining Perfect apps (email, spreadsheet, code
-editor) come next.
+**Status: phase 7 (all Perfect apps).** App and gesture registries, the
+cursor-move, click, type-text, chat-message, scroll and camera gestures, the
+timing/weight engine, handles, a blinking caret, the camera (zoom to, follow,
+reset), Simple mode (screenshot apps built in the hotspot editor with no code,
+resolution warnings), multiple sequences with numbered export, and four Perfect
+apps, each in light and dark:
+
+- **AI chat** (Parley): prompt input, send button, streamed replies.
+- **Code editor** (Lathe): file tree, tabs, line numbers, Shiki syntax
+  highlighting (PHP, JS, TS, TSX, CSS, JSON, Bash, HTML) in JetBrains Mono, and a
+  terminal. Type into `editor` or `terminal`; a chat-message with "Clear this
+  input when sent" set to `terminal` runs the command and prints the reply as
+  output.
+- **Email** (Postling): sidebar, inbox, open message, and a compose window that
+  opens when `composeButton` is clicked and closes with a "Message sent" toast
+  on `sendButton`.
+- **Spreadsheet** (Tabulate): A to K by 20 rows, formula bar, cells addressed as
+  `cell:B3`. Formulas: SUM, AVERAGE, MIN, MAX, COUNT, ROUND, + - * / ^ and cell
+  references. Typing into `formulaBar` edits the last clicked cell.
+
+Examples: `projects/three-apps.json` (chat, then code editor, then spreadsheet)
+and `projects/email-demo.json`. Editor polish (phase 8) comes next.
 
 ## Requirements
 

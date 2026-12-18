@@ -1,0 +1,153 @@
+{
+  "id": "email-demo",
+  "name": "Email demo",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "wallpaper": "wallpapers/default-gradient.jpg",
+  "clockTime": "Thu 18 Dec  09:41",
+  "defaultHandleSec": 1,
+  "blinkCaretInHandles": false,
+  "sequences": [
+    {
+      "id": "seq-1-email",
+      "name": "Postling send a reply",
+      "appId": "email",
+      "renderMode": "perfect",
+      "appStyle": "light",
+      "durationSec": 16,
+      "handles": {
+        "inSec": 1,
+        "outSec": 1
+      },
+      "cursorStart": {
+        "mode": "position",
+        "x": 1500,
+        "y": 420
+      },
+      "cameraStart": {
+        "mode": "full"
+      },
+      "appProps": {},
+      "actions": [
+        {
+          "id": "mv-compose",
+          "gestureId": "cursor-move",
+          "target": "composeButton",
+          "weight": 0.7,
+          "props": {}
+        },
+        {
+          "id": "ck-compose",
+          "gestureId": "click",
+          "target": "composeButton",
+          "weight": 0.3,
+          "props": {}
+        },
+        {
+          "id": "mv-to",
+          "gestureId": "cursor-move",
+          "target": "toField",
+          "weight": 0.5,
+          "props": {},
+          "camera": {
+            "mode": "zoom-to",
+            "zoomPercent": 150,
+            "anchor": "target",
+            "align": "centre",
+            "paddingPx": 40,
+            "easing": "ease-in-out",
+            "timing": "spread"
+          }
+        },
+        {
+          "id": "ck-to",
+          "gestureId": "click",
+          "target": "toField",
+          "weight": 0.3,
+          "props": {}
+        },
+        {
+          "id": "ty-to",
+          "gestureId": "type-text",
+          "target": "toField",
+          "weight": 0.7,
+          "props": {
+            "text": "sam@example.com",
+            "cps": 24,
+            "typos": false
+          }
+        },
+        {
+          "id": "mv-subject",
+          "gestureId": "cursor-move",
+          "target": "subjectField",
+          "weight": 0.4,
+          "props": {}
+        },
+        {
+          "id": "ck-subject",
+          "gestureId": "click",
+          "target": "subjectField",
+          "weight": 0.3,
+          "props": {}
+        },
+        {
+          "id": "ty-subject",
+          "gestureId": "type-text",
+          "target": "subjectField",
+          "weight": 0.8,
+          "props": {
+            "text": "Plugin demo next week",
+            "cps": 24,
+            "typos": false
+          }
+        },
+        {
+          "id": "mv-body",
+          "gestureId": "cursor-move",
+          "target": "bodyField",
+          "weight": 0.4,
+          "props": {}
+        },
+        {
+          "id": "ck-body",
+          "gestureId": "click",
+          "target": "bodyField",
+          "weight": 0.3,
+          "props": {}
+        },
+        {
+          "id": "ty-body",
+          "gestureId": "type-text",
+          "target": "bodyField",
+          "weight": 1.6,
+          "props": {
+            "text": "Hi Sam,\n\nThursday at 10 works for me. I'll bring the scheduler build.\n\nElliott",
+            "cps": 24,
+            "typos": false
+          }
+        },
+        {
+          "id": "mv-send",
+          "gestureId": "cursor-move",
+          "target": "sendButton",
+          "weight": 0.5,
+          "props": {}
+        },
+        {
+          "id": "ck-send",
+          "gestureId": "click",
+          "target": "sendButton",
+          "weight": 0.3,
+          "props": {},
+          "camera": {
+            "mode": "reset",
+            "easing": "ease-in-out",
+            "timing": "start"
+          }
+        }
+      ]
+    }
+  ]
+}

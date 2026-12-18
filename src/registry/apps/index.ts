@@ -2,6 +2,9 @@ import type { AppModule, RenderMode } from '../types';
 import type { ScreenshotAppDef, ScreenshotLibrary } from './screenshot/schema';
 import { screenshotAppModule } from './screenshot';
 import aiChat from './ai-chat';
+import codeEditor from './code-editor';
+import email from './email';
+import spreadsheet from './spreadsheet';
 
 /**
  * Every coded (Perfect) app. To add one: add a folder and one line here.
@@ -10,6 +13,9 @@ import aiChat from './ai-chat';
  */
 export const codedApps: AppModule[] = [
   aiChat,
+  codeEditor,
+  email,
+  spreadsheet,
 ];
 
 const coded: Record<string, AppModule> = Object.fromEntries(codedApps.map((a) => [a.id, a]));

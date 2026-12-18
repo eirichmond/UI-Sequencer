@@ -15,7 +15,13 @@ export type TextStyle = {
   fontWeight: FontWeight;
   /** Line height in px. */
   lineHeight: number;
+  /** 'mono' is the code font (JetBrains Mono, regular only). Default Inter. */
+  font?: 'inter' | 'mono';
+  /** false: lines only break at newlines (code, terminals). Default true. */
+  wrap?: boolean;
 };
+
+export const MONO_FONT = 'JetBrains Mono';
 
 export type TextLine = {
   text: string;
@@ -31,6 +37,7 @@ const TABLES = metrics.weights as Record<string, Record<string, number>>;
 const FALLBACK_EM = 0.58;
 
 export const charWidth = (ch: string, style: TextStyle): number => {
+  if (style.font === 'mono') return (metrics.mono.advance / metrics.mono.unitsPerEm) * style.fontSize;
   const units = TABLES[String(style.fontWeight)]?.[ch] ?? TABLES['400'][ch];
   return ((units ?? FALLBACK_EM * UPM) / UPM) * style.fontSize;
 };
@@ -43,9 +50,9 @@ export const textWidth = (s: string, style: TextStyle): number => {
 
 /** CSS that makes the browser lay text out exactly as these metrics say. */
 export const textCss = (style: TextStyle): React.CSSProperties => ({
-  fontFamily: 'Inter',
+  fontFamily: style.font === 'mono' ? `'${MONO_FONT}'` : 'Inter',
   fontSize: style.fontSize,
-  fontWeight: style.fontWeight,
+  fontWeight: style.font === 'mono' ? 400 : style.fontWeight,
   lineHeight: `${style.lineHeight}px`,
   fontKerning: 'none',
   fontVariantLigatures: 'none',
@@ -60,6 +67,7 @@ export const textCss = (style: TextStyle): React.CSSProperties => ({
  * broken between characters.
  */
 export const layoutText = (text: string, style: TextStyle, maxWidth: number): TextLine[] => {
+  if (style.wrap === false) maxWidth = Infinity;
   const lines: TextLine[] = [];
   const push = (start: number, end: number) => {
     const t = text.slice(start, end);

@@ -22,13 +22,16 @@ export const SequenceComposition: React.FC<SequenceRenderProps> = ({ scene, sequ
   const dark = sequence.appStyle === 'dark';
   const t = ctx.timeline;
   const inHandle = frame < t.inFrames || frame >= t.inFrames + t.actionFrames;
-  const caret = state.caret && state.app.focused === state.caret.target ? state.caret : undefined;
+  const caret =
+    state.caret && state.app.focused === state.caret.target && !app?.caretHidden?.(ctx.appProps, state.app, state.caret.target)
+      ? state.caret
+      : undefined;
 
   const desktop = (
     <Desktop
       wallpaper={scene.wallpaper}
       clockTime={scene.clockTime}
-      appLabel={app && layout ? layout.title : 'Finder'}
+      appLabel={app && layout ? (layout.appName ?? layout.title) : 'Finder'}
       overlay={
         <>
           {caret ? (

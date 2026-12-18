@@ -44,6 +44,9 @@ export type AppState = {
   inputs: Record<string, string>;
   /** Extra chat messages added by gestures (after the app's own props). */
   messages: ChatMessage[];
+  /** Targets clicked so far, oldest first. Apps use it to open things (a
+   *  compose window) or remember a selection (a spreadsheet cell). */
+  clicked?: string[];
   /** Scroll offset in desktop px per scrollable target. */
   scroll: Record<string, number>;
 };
@@ -87,6 +90,8 @@ export type AppLayout = {
   /** The window's rect on the desktop. */
   window: Rect;
   title: string;
+  /** App name for the menu bar, when the window title is a document name. Defaults to title. */
+  appName?: string;
   /** Every target's rect, in desktop coordinates. Static for a given set of props.
    *  For text inputs this is the text area itself (inside any padding). */
   targets: Record<string, Rect>;
@@ -119,6 +124,8 @@ export type AppModule<P = Record<string, unknown>> = {
   layout: (props: P) => AppLayout;
   /** Caret colour for a style, and the text input it's in. */
   caretColour?: (style: string, target?: string) => string;
+  /** True when the caret's text input isn't on screen (e.g. a closed panel). */
+  caretHidden?: (props: P, state: AppState, target: string) => boolean;
   /** Optional state before any action runs. */
   initialState?: (props: P) => Partial<AppState>;
   /** Renders the window's content area. The window frame is drawn for it. */
