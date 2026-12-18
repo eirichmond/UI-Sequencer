@@ -1,0 +1,156 @@
+{
+  "id": "simple-demo",
+  "name": "Simple mode demo",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "wallpaper": "wallpapers/default-gradient.jpg",
+  "clockTime": "Thu 18 Dec  09:41",
+  "defaultHandleSec": 1,
+  "blinkCaretInHandles": false,
+  "sequences": [
+    {
+      "id": "seq-inkwell-chat",
+      "name": "Inkwell zoom type and reply",
+      "appId": "inkwell",
+      "renderMode": "simple",
+      "appStyle": "light",
+      "durationSec": 13,
+      "handles": {
+        "inSec": 1,
+        "outSec": 1
+      },
+      "cursorStart": {
+        "mode": "position",
+        "x": 1500,
+        "y": 420
+      },
+      "cameraStart": {
+        "mode": "full"
+      },
+      "appProps": {},
+      "actions": [
+        {
+          "id": "ink-move-to-prompt",
+          "gestureId": "cursor-move",
+          "target": "promptInput",
+          "weight": 1,
+          "props": {
+            "anchorX": 0.3
+          },
+          "camera": {
+            "mode": "zoom-to",
+            "zoomPercent": 180,
+            "anchor": "target",
+            "align": "centre",
+            "paddingPx": 40,
+            "easing": "ease-in-out",
+            "timing": "spread"
+          }
+        },
+        {
+          "id": "ink-click-prompt",
+          "gestureId": "click",
+          "target": "promptInput",
+          "weight": 0.5,
+          "props": {}
+        },
+        {
+          "id": "ink-type-prompt",
+          "gestureId": "type-text",
+          "target": "promptInput",
+          "weight": 1,
+          "props": {
+            "text": "Write a short, friendly blurb for my WordPress plugin that schedules social posts, then suggest three names for it.",
+            "cps": 22,
+            "typos": true
+          },
+          "camera": {
+            "mode": "follow",
+            "follow": "caret",
+            "deadZone": 0.5,
+            "smoothing": 0.5,
+            "lookAhead": true
+          }
+        },
+        {
+          "id": "ink-move-to-send",
+          "gestureId": "cursor-move",
+          "target": "sendButton",
+          "weight": 0.6,
+          "props": {}
+        },
+        {
+          "id": "ink-click-send",
+          "gestureId": "click",
+          "target": "sendButton",
+          "weight": 0.4,
+          "props": {}
+        },
+        {
+          "id": "ink-reply",
+          "gestureId": "chat-message",
+          "weight": 1,
+          "props": {
+            "reply": "Here's a blurb you can use:\n\nPlan once, post everywhere. Schedule your social updates straight from the WordPress editor, pick the perfect time, and let your posts go out while you get on with your day.\n\nName ideas: PostPilot, Queueberry, Social Clock."
+          },
+          "camera": {
+            "mode": "reset",
+            "easing": "ease-in-out",
+            "timing": "start"
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq-inkwell-scroll",
+      "name": "Inkwell scroll the thread list",
+      "appId": "inkwell",
+      "renderMode": "simple",
+      "appStyle": "light",
+      "durationSec": 6,
+      "handles": {
+        "inSec": 1,
+        "outSec": 1
+      },
+      "cursorStart": {
+        "mode": "position",
+        "x": 1100,
+        "y": 500
+      },
+      "cameraStart": {
+        "mode": "full"
+      },
+      "appProps": {},
+      "actions": [
+        {
+          "id": "sc-move",
+          "gestureId": "cursor-move",
+          "target": "threadList",
+          "weight": 1,
+          "props": {}
+        },
+        {
+          "id": "sc-down",
+          "gestureId": "scroll",
+          "target": "threadList",
+          "weight": 2,
+          "props": {
+            "toPercent": 100,
+            "easing": "ease-in-out"
+          }
+        },
+        {
+          "id": "sc-up",
+          "gestureId": "scroll",
+          "target": "threadList",
+          "weight": 1.5,
+          "props": {
+            "toPercent": 0,
+            "easing": "ease-in-out"
+          }
+        }
+      ]
+    }
+  ]
+}

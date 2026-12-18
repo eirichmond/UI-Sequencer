@@ -1,6 +1,7 @@
 import type { Sequence } from '../schema/project';
 import type { ResolvedStart } from '../lib/resolve';
-import { appRegistry } from '../registry/apps';
+import { resolveApp } from '../registry/apps';
+import type { ScreenshotAppDef } from '../registry/apps/screenshot/schema';
 import { emptyAppState, type AppLayout, type AppModule, type CameraState, type SceneState, type TargetRect } from '../registry/types';
 import { actionSeed, buildTimeline, type Timeline } from './timeline';
 import { computeCameraPath } from '../camera/path';
@@ -20,8 +21,9 @@ export const appPropsFor = (app: AppModule, sequence: Sequence): Record<string, 
   return (r.success ? r.data : app.defaultProps) as Record<string, unknown>;
 };
 
-export const sceneContext = (sequence: Sequence, fps: number): SceneContext => {
-  const app = appRegistry()[sequence.appId];
+/** `screenshot` is the sequence's Simple app definition, if it has one. */
+export const sceneContext = (sequence: Sequence, fps: number, screenshot?: ScreenshotAppDef): SceneContext => {
+  const app = resolveApp(sequence.appId, sequence.renderMode, screenshot);
   const appProps = app ? appPropsFor(app, sequence) : {};
   return {
     sequence,
@@ -37,7 +39,9 @@ export const resolveTarget = (ctx: SceneContext, name: string | undefined): Targ
   if (!name || !ctx.app || !ctx.layout) return undefined;
   const def = ctx.app.targets.find((t) => t.name === name);
   const rect = ctx.layout.targets[name];
-  return def && rect ? { ...rect, name, kind: def.kind, textStyle: ctx.layout.textStyles?.[name] } : undefined;
+  return def && rect
+    ? { ...rect, name, kind: def.kind, textStyle: ctx.layout.textStyles?.[name], scrollMax: ctx.layout.scrollMax?.[name] }
+    : undefined;
 };
 
 export const initialState = (ctx: SceneContext, start: ResolvedStart): SceneState => ({

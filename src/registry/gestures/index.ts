@@ -4,6 +4,7 @@ import click from './click';
 import typeText from './type-text';
 import chatMessage from './chat-message';
 import camera from './camera';
+import scroll from './scroll';
 
 /**
  * Every gesture, in the order they appear in the editor. To add one: copy a
@@ -14,6 +15,7 @@ export const gestureList: GestureModule[] = [
   click,
   typeText,
   chatMessage,
+  scroll,
   camera,
 ];
 

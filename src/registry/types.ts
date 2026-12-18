@@ -16,7 +16,13 @@ export type TargetDef = {
 
 /** A target resolved to screen coordinates for the current sequence. Text
  *  inputs carry the text style their content is drawn in. */
-export type TargetRect = Rect & { name: string; kind: TargetKind; textStyle?: TextStyle };
+export type TargetRect = Rect & {
+  name: string;
+  kind: TargetKind;
+  textStyle?: TextStyle;
+  /** Scrollables: how far they can scroll, in desktop px. 0 means they can't. */
+  scrollMax?: number;
+};
 
 export type ChatMessage = {
   id: string;
@@ -38,7 +44,7 @@ export type AppState = {
   inputs: Record<string, string>;
   /** Extra chat messages added by gestures (after the app's own props). */
   messages: ChatMessage[];
-  /** Scroll offset in px per scrollable target. */
+  /** Scroll offset in desktop px per scrollable target. */
   scroll: Record<string, number>;
 };
 
@@ -86,6 +92,10 @@ export type AppLayout = {
   targets: Record<string, Rect>;
   /** Text style for each text-input target. */
   textStyles?: Record<string, TextStyle>;
+  /** How far each scrollable target can scroll, in desktop px. */
+  scrollMax?: Record<string, number>;
+  /** Draw the window without our title bar (the screenshot has its own). */
+  frameless?: boolean;
 };
 
 export type RenderMode = 'perfect' | 'simple';
@@ -107,8 +117,8 @@ export type AppModule<P = Record<string, unknown>> = {
   targets: TargetDef[];
   /** Pure: where the window and its targets are. Used by gestures and the camera. */
   layout: (props: P) => AppLayout;
-  /** Caret colour for a style. */
-  caretColour?: (style: string) => string;
+  /** Caret colour for a style, and the text input it's in. */
+  caretColour?: (style: string, target?: string) => string;
   /** Optional state before any action runs. */
   initialState?: (props: P) => Partial<AppState>;
   /** Renders the window's content area. The window frame is drawn for it. */

@@ -4,7 +4,8 @@ import { sequenceFrames } from '../lib/timing';
 import { useEditor } from './store';
 import { api } from './api';
 import { CheckboxField, FieldRow, NumberField, Section, SelectField, TextField } from './fields';
-import { appList, appRegistry } from '../registry/apps';
+import { appChoices, codedApp, resolveApp } from '../registry/apps';
+import { ResolutionNotes } from './ResolutionNotes';
 import { AutoForm } from './AutoForm';
 import { ActionList } from './ActionList';
 
@@ -12,7 +13,7 @@ import { ActionList } from './ActionList';
 export type Issues = Record<string, string>;
 
 export const Panel: React.FC<{ project: Project; issues: Issues }> = ({ project, issues }) => {
-  const { selectedSequenceId, updateProject, updateSequence, selectSequence } = useEditor();
+  const { selectedSequenceId, updateProject, updateSequence, selectSequence, library, openHotspotEditor } = useEditor();
   const [wallpapers, setWallpapers] = useState<string[]>([project.wallpaper]);
   useEffect(() => {
     api.listWallpapers().then(setWallpapers).catch(() => undefined);
@@ -21,7 +22,9 @@ export const Panel: React.FC<{ project: Project; issues: Issues }> = ({ project,
   const seqIndex = Math.max(0, project.sequences.findIndex((s) => s.id === selectedSequenceId));
   const seq = project.sequences[seqIndex];
   const sp = `sequences.${seqIndex}`;
-  const app = seq ? appRegistry()[seq.appId] : undefined;
+  const app = seq ? resolveApp(seq.appId, seq.renderMode, library[seq.appId]) : undefined;
+  const choices = appChoices(library);
+  const choice = seq ? choices.find((c) => c.id === seq.appId) : undefined;
   const resKey = `${project.width}x${project.height}`;
 
   return (
@@ -104,28 +107,42 @@ export const Panel: React.FC<{ project: Project; issues: Issues }> = ({ project,
               label="App"
               value={seq.appId}
               options={[
-                ...(app ? [] : [{ value: seq.appId, label: `Unknown: ${seq.appId}` }]),
-                ...appList().map((a) => ({ value: a.id, label: a.label })),
+                ...(choice ? [] : [{ value: seq.appId, label: `Unknown: ${seq.appId}` }]),
+                ...choices.map((a) => ({
+                  value: a.id,
+                  label: `${a.label}${a.modes.length === 1 ? ` (${a.modes[0] === 'simple' ? 'screenshot' : 'coded'})` : ''}`,
+                })),
+                { value: '__new-simple__', label: '+ New Simple app from screenshots…' },
               ]}
               onChange={(appId) => {
-                const next = appRegistry()[appId];
+                if (appId === '__new-simple__') return openHotspotEditor();
+                const c = choices.find((x) => x.id === appId);
+                const renderMode = c?.modes.includes(seq.renderMode) ? seq.renderMode : (c?.modes[0] ?? 'perfect');
+                const next = resolveApp(appId, renderMode, library[appId]);
                 updateSequence(seq.id, {
                   appId,
                   appProps: {},
                   appStyle: next?.styles[0]?.id ?? 'light',
-                  renderMode: next?.modes.includes(seq.renderMode) ? seq.renderMode : (next?.modes[0] ?? 'perfect'),
+                  renderMode,
                 });
               }}
             />
             <div className="flex overflow-hidden rounded-md border border-zinc-700 text-sm">
               {(['perfect', 'simple'] as const).map((m) => {
-                const supported = app?.modes.includes(m) ?? false;
+                const supported = choice?.modes.includes(m) ?? false;
                 return (
                   <button
                     key={m}
                     disabled={!supported}
-                    title={supported ? undefined : `${app?.label ?? 'This app'} has no ${m} mode`}
-                    onClick={() => updateSequence(seq.id, { renderMode: m })}
+                    title={supported ? undefined : `${choice?.label ?? 'This app'} has no ${m} mode`}
+                    onClick={() => {
+                      const next = resolveApp(seq.appId, m, library[seq.appId]);
+                      const styles = next?.styles.map((st) => st.id) ?? [];
+                      updateSequence(seq.id, {
+                        renderMode: m,
+                        appStyle: styles.includes(seq.appStyle) ? seq.appStyle : (styles[0] ?? seq.appStyle),
+                      });
+                    }}
                     className={`px-2.5 py-1 capitalize disabled:cursor-not-allowed disabled:opacity-30 ${
                       seq.renderMode === m ? 'bg-zinc-200 text-zinc-900' : 'hover:bg-zinc-800'
                     }`}
@@ -136,6 +153,18 @@ export const Panel: React.FC<{ project: Project; issues: Issues }> = ({ project,
               })}
             </div>
           </div>
+          {library[seq.appId] ? (
+            <button
+              className="text-xs text-sky-400 hover:underline"
+              onClick={() => openHotspotEditor({ appId: seq.appId })}
+            >
+              Edit hotspots for {library[seq.appId].label}
+            </button>
+          ) : codedApp(seq.appId) ? (
+            <button className="text-xs text-sky-400 hover:underline" onClick={() => openHotspotEditor({ baseId: seq.appId })}>
+              Make a Simple version from screenshots
+            </button>
+          ) : null}
           <SelectField
             label="App style"
             value={seq.appStyle}
@@ -166,7 +195,8 @@ export const Panel: React.FC<{ project: Project; issues: Issues }> = ({ project,
             Clip length {(sequenceFrames(seq, project.fps).total / project.fps).toFixed(2)}s (
             {sequenceFrames(seq, project.fps).total} frames)
           </p>
-          {app ? (
+          <ResolutionNotes project={project} index={seqIndex} />
+          {app && Object.keys(app.defaultProps as object).length > 0 ? (
             <FieldRow label="App settings">
               <div className="rounded-md bg-zinc-950/60 p-2">
                 <AutoForm

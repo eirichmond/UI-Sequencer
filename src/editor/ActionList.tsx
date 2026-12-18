@@ -1,7 +1,10 @@
 import React, { useMemo } from 'react';
 import type { Project, Sequence } from '../schema/project';
 import { gestureList, gestureRegistry } from '../registry/gestures';
-import { appRegistry } from '../registry/apps';
+import { resolveApp } from '../registry/apps';
+import { resolveTarget, sceneContext } from '../engine/state';
+import type { TargetDef } from '../registry/types';
+import type { GestureModule } from '../registry/types';
 import { buildTimeline } from '../engine/timeline';
 import { useEditor } from './store';
 import { AutoForm } from './AutoForm';
@@ -13,7 +16,24 @@ const btn = 'rounded px-1.5 py-0.5 text-xs text-zinc-400 hover:bg-zinc-800 hover
 export const ActionList: React.FC<{ project: Project; sequence: Sequence }> = ({ project, sequence }) => {
   const { selectedActionId, selectAction, addAction, updateAction, removeAction, duplicateAction, moveAction, updateSequence } =
     useEditor();
-  const app = appRegistry()[sequence.appId];
+  const library = useEditor((s) => s.library);
+  const app = resolveApp(sequence.appId, sequence.renderMode, library[sequence.appId]);
+  const ctx = useMemo(() => sceneContext(sequence, project.fps, library[sequence.appId]), [sequence, project.fps, library]);
+  // A target a gesture can use. A scrollable whose screenshot isn't taller
+  // than the window has nothing to scroll, so it doesn't count.
+  const usable = (g: GestureModule | undefined, t: TargetDef) =>
+    (!g?.allowedTargetKinds || g.allowedTargetKinds.includes(t.kind)) &&
+    (t.kind !== 'scrollable' || (resolveTarget(ctx, t.name)?.scrollMax ?? 0) > 0);
+  const unavailable = (g: GestureModule) =>
+    g.needsTarget && !(app?.targets ?? []).some((t) => usable(g, t))
+      ? g.allowedTargetKinds?.includes('scrollable')
+        ? 'nothing to scroll'
+        : `no ${g.allowedTargetKinds?.join(' or ') ?? ''} target`
+      : null;
+  const gestureOptions = gestureList.map((g) => {
+    const why = unavailable(g);
+    return { value: g.id, label: why ? `${g.label} (${why})` : g.label, disabled: !!why };
+  });
   const timeline = useMemo(() => buildTimeline(sequence, project.fps), [sequence, project.fps]);
   const tooShort = timeline.warnings.find((w) => w.kind === 'too-short');
 
@@ -36,9 +56,7 @@ export const ActionList: React.FC<{ project: Project; sequence: Sequence }> = ({
         const gesture = gestureRegistry[action.gestureId];
         const timed = timeline.actions[i];
         const open = action.id === selectedActionId;
-        const targets = (app?.targets ?? []).filter(
-          (t) => !gesture?.allowedTargetKinds || gesture.allowedTargetKinds.includes(t.kind),
-        );
+        const targets = (app?.targets ?? []).filter((t) => usable(gesture, t));
         const warn = timeline.warnings.find(
           (w): w is Extract<typeof w, { actionId: string }> => 'actionId' in w && w.actionId === action.id,
         );
@@ -78,7 +96,7 @@ export const ActionList: React.FC<{ project: Project; sequence: Sequence }> = ({
                 <SelectField
                   label="Gesture"
                   value={action.gestureId}
-                  options={gestureList.map((g) => ({ value: g.id, label: g.label }))}
+                  options={gestureOptions}
                   onChange={(gestureId) => updateAction(sequence.id, action.id, { gestureId, props: {} })}
                 />
                 <SelectField
@@ -121,8 +139,8 @@ export const ActionList: React.FC<{ project: Project; sequence: Sequence }> = ({
         onChange={(e) => e.target.value && addAction(sequence.id, e.target.value)}
       >
         <option value="">+ Add action…</option>
-        {gestureList.map((g) => (
-          <option key={g.id} value={g.id}>
+        {gestureOptions.map((g) => (
+          <option key={g.value} value={g.value} disabled={g.disabled}>
             {g.label}
           </option>
         ))}

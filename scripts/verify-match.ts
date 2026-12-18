@@ -22,8 +22,8 @@ import { projectSchema } from '../src/schema/project';
 import { sequenceRenderProps } from '../src/lib/resolve';
 import { sequenceFrames } from '../src/lib/timing';
 import { COMP_SEQUENCE } from '../src/lib/compositions';
-import { getBundle } from '../server/bundle';
-import { BROWSER_EXECUTABLE, OUT_DIR, ROOT, runExport } from '../server/render';
+import { BROWSER_EXECUTABLE, getRenderBundle, OUT_DIR, ROOT, runExport } from '../server/render';
+import { loadLibrary } from '../server/library';
 
 const projectFile = process.argv[2] ?? 'projects/demo.json';
 const seqIndex = Number(process.argv[3] ?? 0);
@@ -76,8 +76,9 @@ const main = async () => {
   console.log(`Exported ${path.relative(ROOT, mp4)}`);
 
   // B. Lossless renderer stills.
-  const serveUrl = await getBundle();
-  const inputProps = sequenceRenderProps(p1080, seqIndex);
+  const serveUrl = await getRenderBundle();
+  const library = await loadLibrary();
+  const inputProps = sequenceRenderProps(p1080, seqIndex, library);
   const composition = await selectComposition({ serveUrl, id: COMP_SEQUENCE, inputProps, browserExecutable: BROWSER_EXECUTABLE });
 
   // A. Player screenshots via compare.html.
@@ -102,9 +103,13 @@ const main = async () => {
 
       const page = await browser.newPage();
       await page.setViewport({ width: 1920, height: 1080, deviceScaleFactor: 1 });
-      await page.evaluateOnNewDocument((p) => {
-        (window as unknown as { __project: unknown }).__project = p;
-      }, p1080);
+      await page.evaluateOnNewDocument(
+        (p, lib) => {
+          Object.assign(window, { __project: p, __library: lib });
+        },
+        p1080,
+        library,
+      );
       await page.goto(`http://localhost:${port}/compare.html?seq=${seqIndex}&frame=${frame}`);
       await page.waitForFunction('window.__frameReady === true', { timeout: 30000 });
       const player = path.join(WORK, `player-${frame}.png`);

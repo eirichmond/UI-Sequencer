@@ -1,5 +1,6 @@
 import { DESKTOP_HEIGHT, DESKTOP_WIDTH, type Project, type Sequence } from '../schema/project';
 import { finalState, sceneContext } from '../engine/state';
+import type { ScreenshotAppDef, ScreenshotLibrary } from '../registry/apps/screenshot/schema';
 
 /** Concrete starting state for one sequence. `match-previous` is resolved in
  *  the editor before rendering, so a composition never reads another sequence. */
@@ -21,6 +22,9 @@ export type SequenceRenderProps = {
   scene: SceneSettings;
   sequence: Sequence;
   start: ResolvedStart;
+  /** The Simple app's definition when the sequence uses one. Travels with
+   *  the props so the renderer never reads the library itself. */
+  screenshotApp?: ScreenshotAppDef;
 };
 
 export const FULL_CAMERA = { zoom: 1, centreX: DESKTOP_WIDTH / 2, centreY: DESKTOP_HEIGHT / 2 };
@@ -34,8 +38,8 @@ export const sceneSettings = (project: Project): SceneSettings => ({
 });
 
 /** Where a sequence leaves the cursor and camera after its last action. */
-export const endState = (project: Project, seq: Sequence, start: ResolvedStart): ResolvedStart => {
-  const end = finalState(sceneContext(seq, project.fps), start);
+export const endState = (project: Project, seq: Sequence, start: ResolvedStart, library: ScreenshotLibrary = {}): ResolvedStart => {
+  const end = finalState(sceneContext(seq, project.fps, library[seq.appId]), start);
   return {
     cursor: { x: end.cursor.x, y: end.cursor.y, visible: end.cursor.visible },
     camera: { ...end.camera },
@@ -44,10 +48,10 @@ export const endState = (project: Project, seq: Sequence, start: ResolvedStart):
 };
 
 /** Resolves every sequence's starting state in order. */
-export const resolveStarts = (project: Project): ResolvedStart[] => {
+export const resolveStarts = (project: Project, library: ScreenshotLibrary = {}): ResolvedStart[] => {
   const out: ResolvedStart[] = [];
   project.sequences.forEach((seq, i) => {
-    const prev = i > 0 ? endState(project, project.sequences[i - 1], out[i - 1]) : null;
+    const prev = i > 0 ? endState(project, project.sequences[i - 1], out[i - 1], library) : null;
     const notices: string[] = [];
 
     let cursor: ResolvedStart['cursor'];
@@ -82,8 +86,12 @@ export const resolveStarts = (project: Project): ResolvedStart[] => {
   return out;
 };
 
-export const sequenceRenderProps = (project: Project, index: number): SequenceRenderProps => ({
-  scene: sceneSettings(project),
-  sequence: project.sequences[index],
-  start: resolveStarts(project)[index],
-});
+export const sequenceRenderProps = (project: Project, index: number, library: ScreenshotLibrary = {}): SequenceRenderProps => {
+  const sequence = project.sequences[index];
+  return {
+    scene: sceneSettings(project),
+    sequence,
+    start: resolveStarts(project, library)[index],
+    ...(library[sequence.appId] ? { screenshotApp: library[sequence.appId] } : {}),
+  };
+};

@@ -3,10 +3,12 @@
 Make screen-recording-style clips of Mac apps without recording a screen.
 Built with Remotion v4, Vite, React and TypeScript. See `PRD.md` for the full brief.
 
-**Status: phase 4 (camera).** App and gesture registries, the AI chat app,
-cursor-move, click, type-text, chat-message and camera gestures, the timing/weight
-engine, handles, a blinking caret, and the camera (zoom to, follow, reset).
-Simple mode comes next.
+**Status: phase 5 (Simple mode).** App and gesture registries, the AI chat app,
+cursor-move, click, type-text, chat-message, scroll and camera gestures, the
+timing/weight engine, handles, a blinking caret, the camera (zoom to, follow,
+reset), and Simple mode: screenshot apps built in the hotspot editor with no
+code, plus resolution warnings. `projects/simple-demo.json` runs the demo
+sequence on the sample Inkwell screenshot app. Multiple sequences come next.
 
 ## Requirements
 
@@ -93,11 +95,22 @@ Key decisions:
   its camera up. The camera is a plain CSS transform (no `will-change`) so
   Chrome rasters text at the zoomed size. `projects/sharpness-check.json`
   exports 200% and 400% clips to check this.
+- **Simple apps are data.** `library/screenshot-apps/<id>/app.json` plus one
+  image per style. `screenshotAppModule()` turns one into an ordinary app module,
+  so hotspots are targets and every gesture and camera move works unchanged. The
+  definition travels in the render props (the renderer never reads the library),
+  and the render server copies the images into the bundle's static folder for
+  each export. Give a Simple app the same id and hotspot names as a coded app and
+  a sequence can switch between Perfect and Simple without touching its actions.
+- **Simple-mode sharpness.** The screenshot is drawn at its point size on the
+  1920 desktop (a Retina capture has about 1.5 to 1.8 pixels per desktop pixel),
+  so it's sharp up to about 150 to 180% zoom at 1080p but soft at 4K. The
+  hotspot editor and the sequence panel both say where that limit is.
 
 ## Folders you'll fill
 
 - `reference/ui/<app>/*.png`: design references for Perfect apps (never exported).
-- `library/screenshot-apps/<id>/`: Simple-mode apps (made by the hotspot editor, phase 5).
+- `library/screenshot-apps/<id>/`: Simple-mode apps, made by the hotspot editor (App picker, "+ New Simple app").
 - `public/wallpapers/*.jpg`: selectable wallpapers. Use 3840x2160 or bigger so zooms stay sharp.
 
 ## Troubleshooting

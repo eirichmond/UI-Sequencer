@@ -1,0 +1,90 @@
+{
+  "id": "inkwell",
+  "label": "Inkwell",
+  "images": [
+    {
+      "style": "light",
+      "file": "light-dd0e2aba04.png"
+    }
+  ],
+  "width": 2560,
+  "height": 2200,
+  "pixelRatio": 2,
+  "showWindowFrame": false,
+  "visibleHeight": 1600,
+  "hotspots": [
+    {
+      "name": "promptInput",
+      "kind": "text-input",
+      "rect": {
+        "x": 740,
+        "y": 1308,
+        "w": 1600,
+        "h": 116
+      },
+      "textStyle": {
+        "fontFamily": "Inter",
+        "fontSizePx": 32,
+        "fontWeight": 400,
+        "color": "#2b2a27",
+        "lineHeight": 1.4,
+        "paddingPx": {
+          "top": 26,
+          "left": 44
+        },
+        "placeholderToHide": {
+          "x": 776,
+          "y": 1334,
+          "w": 314,
+          "h": 52,
+          "fill": "#ffffff"
+        }
+      }
+    },
+    {
+      "name": "sendButton",
+      "kind": "button",
+      "rect": {
+        "x": 2240,
+        "y": 1432,
+        "w": 72,
+        "h": 72
+      },
+      "pressedStyle": "darken",
+      "radiusPx": 20
+    },
+    {
+      "name": "messageList",
+      "kind": "region",
+      "rect": {
+        "x": 540,
+        "y": 180,
+        "w": 1980,
+        "h": 1020
+      },
+      "chatStyle": {
+        "background": "#fbfaf7",
+        "userBubble": "#c2643c",
+        "userText": "#ffffff",
+        "assistantBubble": "#f1efe9",
+        "assistantText": "#2b2a27",
+        "radiusPx": 32,
+        "fontSizePx": 30,
+        "fontWeight": 400,
+        "lineHeight": 1.45,
+        "paddingPx": 22,
+        "gapPx": 20
+      }
+    },
+    {
+      "name": "threadList",
+      "kind": "scrollable",
+      "rect": {
+        "x": 0,
+        "y": 200,
+        "w": 518,
+        "h": 1400
+      }
+    }
+  ]
+}

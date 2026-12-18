@@ -7,7 +7,8 @@ import { buildTimeline } from '../engine/timeline';
 import { cameraPath, sceneContext } from '../engine/state';
 import { frameRect } from '../camera/camera';
 import { previewInput } from './previewInput';
-import type { PreviewMode } from './store';
+import { useEditor, type PreviewMode } from './store';
+import type { ScreenshotLibrary } from '../registry/apps/screenshot/schema';
 import { ScrubBar, type Segment, type Tick } from './ScrubBar';
 
 /** Handle / action segments and action boundaries for the scrub bar. */
@@ -33,14 +34,14 @@ const markers = (project: Project, mode: PreviewMode, index: number) => {
  * the canvas. Mapped through the camera at the frame being shown, so it lines
  * up whether or not the preview is currently zoomed.
  */
-const endFraming = (project: Project, index: number, actionId: string | null, frame: number) => {
+const endFraming = (project: Project, index: number, actionId: string | null, frame: number, library: ScreenshotLibrary) => {
   if (!actionId) return null;
   const seq = project.sequences[index];
   const action = seq?.actions.find((a) => a.id === actionId);
   if (!action?.camera || action.camera.mode === 'hold') return null;
-  const input = previewInput(project, 'selected', index);
+  const input = previewInput(project, 'selected', index, library);
   if (input.kind !== 'selected') return null;
-  const ctx = sceneContext(seq, project.fps);
+  const ctx = sceneContext(seq, project.fps, input.props.screenshotApp);
   const timed = ctx.timeline.actions.find((a) => a.action.id === actionId);
   if (!timed) return null;
   const path = cameraPath(ctx, input.props.start);
@@ -66,8 +67,9 @@ export const Preview: React.FC<{
   runToken: number;
 }> = ({ project, mode, sequenceIndex, selectedActionId, onModeChange, runToken }) => {
   const playerRef = useRef<PlayerRef>(null);
+  const library = useEditor((s) => s.library);
   const [loop, setLoop] = useState(true);
-  const input = useMemo(() => previewInput(project, mode, sequenceIndex), [project, mode, sequenceIndex]);
+  const input = useMemo(() => previewInput(project, mode, sequenceIndex, library), [project, mode, sequenceIndex, library]);
   const { segments, ticks } = useMemo(() => markers(project, mode, sequenceIndex), [project, mode, sequenceIndex]);
   const [frame, setFrame] = useState(0);
   useEffect(() => {
@@ -82,8 +84,8 @@ export const Preview: React.FC<{
     };
   }, [mode]);
   const framing = useMemo(
-    () => (mode === 'selected' ? endFraming(project, sequenceIndex, selectedActionId, frame) : null),
-    [project, mode, sequenceIndex, selectedActionId, frame],
+    () => (mode === 'selected' ? endFraming(project, sequenceIndex, selectedActionId, frame, library) : null),
+    [project, mode, sequenceIndex, selectedActionId, frame, library],
   );
 
   // "Run": restart from frame 0 and play.

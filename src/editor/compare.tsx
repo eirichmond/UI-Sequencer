@@ -15,12 +15,15 @@ import { SequenceComposition } from '../remotion/SequenceComposition';
 import { ensureFonts } from '../scene/fonts';
 import { api } from './api';
 import { previewInput } from './previewInput';
+import type { ScreenshotLibrary } from '../registry/apps/screenshot/schema';
 
 declare global {
   interface Window {
     __frameReady?: boolean;
     /** Injected by scripts/verify-match.ts so no API server is needed. */
     __project?: unknown;
+    /** Simple apps, injected the same way. */
+    __library?: ScreenshotLibrary;
   }
 }
 
@@ -33,7 +36,8 @@ const Compare: React.FC = () => {
     const load = window.__project
       ? Promise.resolve(projectSchema.parse(window.__project))
       : api.loadProject(q.get('project') ?? 'demo');
-    load.then((p) => setInput(previewInput(p, 'selected', seq)));
+    const library = window.__library ? Promise.resolve(window.__library) : api.loadLibrary().catch(() => ({}));
+    Promise.all([load, library]).then(([p, lib]) => setInput(previewInput(p, 'selected', seq, lib)));
   }, []);
   useEffect(() => {
     if (!input) return;

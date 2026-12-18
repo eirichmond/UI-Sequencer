@@ -5,6 +5,7 @@ import { selectedSequenceIndex, useEditor } from './store';
 import { Preview } from './Preview';
 import { Panel, type Issues } from './Panel';
 import { ExportDialog } from './ExportDialog';
+import { HotspotEditor } from './hotspots/HotspotEditor';
 
 const issuesOf = (project: Project): { valid: boolean; issues: Issues } => {
   const r = projectSchema.safeParse(project);
@@ -38,6 +39,10 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     api.listProjects().then(setFiles).catch(() => undefined);
+    api
+      .loadLibrary()
+      .then((lib) => useEditor.getState().setLibrary(lib))
+      .catch(() => undefined);
     api
       .loadProject('demo')
       .then((p) => useEditor.getState().setProject('demo', p))
@@ -121,6 +126,7 @@ export const App: React.FC = () => {
           {project ? <Panel project={project} issues={issues} /> : null}
         </aside>
       </main>
+      {state.hotspotEditor ? <HotspotEditor key={state.hotspotEditor.appId ?? 'new'} /> : null}
       {exportOpen && project ? (
         <ExportDialog project={project} selectedSequenceId={state.selectedSequenceId} onClose={() => setExportOpen(false)} />
       ) : null}

@@ -14,9 +14,9 @@ import { DESKTOP_HEIGHT, DESKTOP_WIDTH } from '../schema/project';
  * resolved starting state, so it renders identically on its own or inside
  * the All Sequences preview. Pure function of the current frame.
  */
-export const SequenceComposition: React.FC<SequenceRenderProps> = ({ scene, sequence, start }) => {
+export const SequenceComposition: React.FC<SequenceRenderProps> = ({ scene, sequence, start, screenshotApp }) => {
   const frame = useCurrentFrame();
-  const ctx = useMemo(() => sceneContext(sequence, scene.fps), [sequence, scene.fps]);
+  const ctx = useMemo(() => sceneContext(sequence, scene.fps, screenshotApp), [sequence, scene.fps, screenshotApp]);
   const state = stateAtFrame(ctx, start, frame);
   const { app, layout } = ctx;
   const dark = sequence.appStyle === 'dark';
@@ -34,7 +34,7 @@ export const SequenceComposition: React.FC<SequenceRenderProps> = ({ scene, sequ
           {caret ? (
             <Caret
               caret={caret}
-              colour={app?.caretColour?.(sequence.appStyle) ?? '#3b82f6'}
+              colour={app?.caretColour?.(sequence.appStyle, caret.target) ?? '#3b82f6'}
               visible={caretVisible({
                 frame,
                 since: caret.since,
@@ -50,7 +50,7 @@ export const SequenceComposition: React.FC<SequenceRenderProps> = ({ scene, sequ
       }
     >
       {app && layout ? (
-        <Window rect={layout.window} title={layout.title} dark={dark}>
+        <Window rect={layout.window} title={layout.title} dark={dark} frameless={layout.frameless}>
           <app.Component props={ctx.appProps} style={sequence.appStyle} state={state.app} layout={layout} />
         </Window>
       ) : (

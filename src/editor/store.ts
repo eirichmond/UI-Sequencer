@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { projectSchema, type Action, type Project, type Sequence } from '../schema/project';
+import type { ScreenshotLibrary } from '../registry/apps/screenshot/schema';
 
 export type PreviewMode = 'selected' | 'all';
 
@@ -26,6 +27,13 @@ type EditorState = {
   moveAction: (sequenceId: string, actionId: string, delta: -1 | 1) => void;
   setPreviewMode: (mode: PreviewMode) => void;
   markSaved: () => void;
+  /** Simple (screenshot) apps, loaded from library/screenshot-apps. */
+  library: ScreenshotLibrary;
+  setLibrary: (library: ScreenshotLibrary) => void;
+  /** Open hotspot editor: `appId` to edit an existing app, `baseId` to start a Simple version of a coded app. */
+  hotspotEditor: { appId?: string; baseId?: string } | null;
+  openHotspotEditor: (opts?: { appId?: string; baseId?: string }) => void;
+  closeHotspotEditor: () => void;
 };
 
 export const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
@@ -118,6 +126,11 @@ export const useEditor = create<EditorState>((set) => ({
     ),
   setPreviewMode: (previewMode) => set({ previewMode }),
   markSaved: () => set({ dirty: false }),
+  library: {},
+  setLibrary: (library) => set({ library }),
+  hotspotEditor: null,
+  openHotspotEditor: (opts = {}) => set({ hotspotEditor: opts }),
+  closeHotspotEditor: () => set({ hotspotEditor: null }),
 }));
 
 export const selectedSequenceIndex = (s: Pick<EditorState, 'project' | 'selectedSequenceId'>) =>

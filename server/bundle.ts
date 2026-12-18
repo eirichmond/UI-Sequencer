@@ -18,7 +18,8 @@ const newestMtime = async (p: string): Promise<number> => {
   return Math.max(st.mtimeMs, ...times);
 };
 
-/** Bundles the Remotion entry once, and again only when src/ or public/ changed. */
+/** Bundles the Remotion entry once, and again only when src/ or public/ changed.
+ *  (Screenshot apps aren't bundled: render.ts copies them in for each export.) */
 export const getBundle = async (onBundling?: () => void): Promise<string> => {
   const newest = Math.max(...(await Promise.all(WATCH.map(newestMtime))));
   if (cached && cached.builtAt >= newest) return cached.url;

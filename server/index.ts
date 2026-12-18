@@ -8,6 +8,7 @@ import { ensureBrowser } from '@remotion/renderer';
 import { projectSchema } from '../src/schema/project';
 import type { ExportEvent, ExportRequest } from '../src/lib/export';
 import { BROWSER_EXECUTABLE, OUT_DIR, ROOT, runExport } from './render';
+import { LibraryError, loadLibrary, saveScreenshotApp } from './library';
 
 const PORT = Number(process.env.RENDER_SERVER_PORT ?? 3101);
 const PROJECTS_DIR = path.join(ROOT, 'projects');
@@ -15,7 +16,7 @@ const WALLPAPERS_DIR = path.join(ROOT, 'public/wallpapers');
 
 const app = express();
 app.use(cors());
-app.use(express.json({ limit: '20mb' }));
+app.use(express.json({ limit: '120mb' }));
 
 const safeId = (id: string) => /^[a-z0-9][a-z0-9-_]*$/i.test(id);
 
@@ -49,6 +50,24 @@ app.put('/api/projects/:id', async (req, res) => {
 app.get('/api/wallpapers', async (_req, res) => {
   const files = (await fs.readdir(WALLPAPERS_DIR)).filter((f) => /\.(jpe?g|png|webp)$/i.test(f));
   res.json(files.map((f) => `wallpapers/${f}`));
+});
+
+// ---- Simple (screenshot) apps -------------------------------------------
+
+app.get('/api/screenshot-apps', async (_req, res) => {
+  res.json(await loadLibrary());
+});
+
+app.put('/api/screenshot-apps/:id', async (req, res) => {
+  const def = req.body?.def as { id?: string } | undefined;
+  if (!safeId(req.params.id) || def?.id !== req.params.id) return void res.status(400).json({ error: 'Bad app id' });
+  try {
+    const saved = await saveScreenshotApp(def, (req.body?.images ?? {}) as Record<string, string>);
+    res.json(saved);
+  } catch (err) {
+    if (err instanceof LibraryError) return void res.status(422).json({ error: err.message });
+    throw err;
+  }
 });
 
 // ---- Rendering ------------------------------------------------------------

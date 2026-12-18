@@ -1,5 +1,6 @@
 import { projectSchema, type Project } from '../schema/project';
 import type { ExportEvent, ExportRequest } from '../lib/export';
+import type { ScreenshotAppDef, ScreenshotLibrary } from '../registry/apps/screenshot/schema';
 
 const json = async <T>(res: Response): Promise<T> => {
   const body = await res.json().catch(() => ({}));
@@ -17,6 +18,14 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(project),
     }).then((r) => json<{ ok: true }>(r)),
+  loadLibrary: () => fetch('/api/screenshot-apps').then((r) => json<ScreenshotLibrary>(r)),
+  /** `images`: new screenshots by style, as data URLs. */
+  saveScreenshotApp: (def: ScreenshotAppDef, images: Record<string, string>) =>
+    fetch(`/api/screenshot-apps/${def.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ def, images }),
+    }).then((r) => json<ScreenshotAppDef>(r)),
   listWallpapers: () => fetch('/api/wallpapers').then((r) => json<string[]>(r)),
   startExport: (req: ExportRequest) =>
     fetch('/api/render', {

@@ -13,8 +13,10 @@ export const Window: React.FC<{
   rect: Rect;
   title: string;
   dark?: boolean;
+  /** No title bar: for screenshots that already include the app's own chrome. */
+  frameless?: boolean;
   children?: React.ReactNode;
-}> = ({ rect, title, dark = false, children }) => (
+}> = ({ rect, title, dark = false, frameless = false, children }) => (
   <div
     style={{
       position: 'absolute',
@@ -31,7 +33,7 @@ export const Window: React.FC<{
       flexDirection: 'column',
     }}
   >
-    <div
+    {frameless ? null : <div
       style={{
         height: WINDOW_TITLE_BAR,
         flexShrink: 0,
@@ -61,7 +63,7 @@ export const Window: React.FC<{
       >
         {title}
       </div>
-    </div>
+    </div>}
     <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>{children}</div>
   </div>
 );
