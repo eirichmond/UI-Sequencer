@@ -1,0 +1,262 @@
+{
+  "id": "wordpress-demo",
+  "name": "WordPress demo",
+  "fps": 30,
+  "width": 1920,
+  "height": 1080,
+  "wallpaper": "wallpapers/default-gradient.jpg",
+  "clockTime": "Fri 19 Dec  10:30",
+  "defaultHandleSec": 1,
+  "blinkCaretInHandles": false,
+  "sequences": [
+    {
+      "id": "seq-1",
+      "name": "Browser go to the log-in page",
+      "appId": "browser",
+      "renderMode": "perfect",
+      "appStyle": "light",
+      "durationSec": 6,
+      "handles": {
+        "inSec": 1,
+        "outSec": 1
+      },
+      "cursorStart": {
+        "mode": "position",
+        "x": 1300,
+        "y": 700
+      },
+      "cameraStart": {
+        "mode": "full"
+      },
+      "appProps": {},
+      "actions": [
+        {
+          "id": "s1-a0",
+          "gestureId": "cursor-move",
+          "target": "addressBar",
+          "weight": 0.6,
+          "props": {},
+          "camera": {
+            "mode": "zoom-to",
+            "zoomPercent": 140,
+            "anchor": "target",
+            "align": "centre",
+            "paddingPx": 40,
+            "easing": "ease-in-out",
+            "timing": "spread"
+          }
+        },
+        {
+          "id": "s1-a1",
+          "gestureId": "click",
+          "target": "addressBar",
+          "weight": 0.3,
+          "props": {}
+        },
+        {
+          "id": "s1-a2",
+          "gestureId": "type-text",
+          "target": "addressBar",
+          "weight": 1,
+          "props": {
+            "text": "example.com/wp-admin",
+            "cps": 20,
+            "typos": false,
+            "mode": "replace"
+          }
+        }
+      ]
+    },
+    {
+      "id": "seq-2",
+      "name": "Log in",
+      "appId": "wp-login",
+      "renderMode": "perfect",
+      "appStyle": "light",
+      "durationSec": 12,
+      "handles": {
+        "inSec": 1,
+        "outSec": 1
+      },
+      "cursorStart": {
+        "mode": "position",
+        "x": 1300,
+        "y": 700
+      },
+      "cameraStart": {
+        "mode": "full"
+      },
+      "appProps": {},
+      "actions": [
+        {
+          "id": "s2-a0",
+          "gestureId": "cursor-move",
+          "target": "usernameField",
+          "weight": 0.6,
+          "props": {},
+          "camera": {
+            "mode": "zoom-to",
+            "zoomPercent": 160,
+            "anchor": "target",
+            "align": "centre",
+            "paddingPx": 40,
+            "easing": "ease-in-out",
+            "timing": "spread"
+          }
+        },
+        {
+          "id": "s2-a1",
+          "gestureId": "click",
+          "target": "usernameField",
+          "weight": 0.3,
+          "props": {}
+        },
+        {
+          "id": "s2-a2",
+          "gestureId": "type-text",
+          "target": "usernameField",
+          "weight": 0.8,
+          "props": {
+            "text": "admin",
+            "cps": 20,
+            "typos": false,
+            "mode": "append"
+          }
+        },
+        {
+          "id": "s2-a3",
+          "gestureId": "cursor-move",
+          "target": "passwordField",
+          "weight": 0.4,
+          "props": {}
+        },
+        {
+          "id": "s2-a4",
+          "gestureId": "click",
+          "target": "passwordField",
+          "weight": 0.3,
+          "props": {}
+        },
+        {
+          "id": "s2-a5",
+          "gestureId": "type-text",
+          "target": "passwordField",
+          "weight": 0.8,
+          "props": {
+            "text": "correct-horse",
+            "cps": 20,
+            "typos": false,
+            "mode": "append"
+          }
+        },
+        {
+          "id": "s2-a6",
+          "gestureId": "cursor-move",
+          "target": "rememberMe",
+          "weight": 0.4,
+          "props": {}
+        },
+        {
+          "id": "s2-a7",
+          "gestureId": "click",
+          "target": "rememberMe",
+          "weight": 0.3,
+          "props": {}
+        },
+        {
+          "id": "s2-a8",
+          "gestureId": "cursor-move",
+          "target": "loginButton",
+          "weight": 0.4,
+          "props": {}
+        },
+        {
+          "id": "s2-a9",
+          "gestureId": "click",
+          "target": "loginButton",
+          "weight": 0.3,
+          "props": {}
+        }
+      ]
+    },
+    {
+      "id": "seq-3",
+      "name": "Upload and activate a plugin",
+      "appId": "wp-plugins",
+      "renderMode": "perfect",
+      "appStyle": "light",
+      "durationSec": 12,
+      "handles": {
+        "inSec": 1,
+        "outSec": 1
+      },
+      "cursorStart": {
+        "mode": "position",
+        "x": 1300,
+        "y": 700
+      },
+      "cameraStart": {
+        "mode": "full"
+      },
+      "appProps": {},
+      "actions": [
+        {
+          "id": "s3-a0",
+          "gestureId": "cursor-move",
+          "target": "browseButton",
+          "weight": 0.6,
+          "props": {},
+          "camera": {
+            "mode": "zoom-to",
+            "zoomPercent": 160,
+            "anchor": "target",
+            "align": "centre",
+            "paddingPx": 40,
+            "easing": "ease-in-out",
+            "timing": "spread"
+          }
+        },
+        {
+          "id": "s3-a1",
+          "gestureId": "click",
+          "target": "browseButton",
+          "weight": 0.3,
+          "props": {}
+        },
+        {
+          "id": "s3-a2",
+          "gestureId": "cursor-move",
+          "target": "installNowButton",
+          "weight": 0.5,
+          "props": {}
+        },
+        {
+          "id": "s3-a3",
+          "gestureId": "click",
+          "target": "installNowButton",
+          "weight": 0.3,
+          "props": {}
+        },
+        {
+          "id": "s3-a4",
+          "gestureId": "cursor-move",
+          "target": "activatePluginButton",
+          "weight": 0.6,
+          "props": {},
+          "camera": {
+            "mode": "reset",
+            "easing": "ease-in-out",
+            "timing": "spread"
+          }
+        },
+        {
+          "id": "s3-a5",
+          "gestureId": "click",
+          "target": "activatePluginButton",
+          "weight": 0.3,
+          "props": {}
+        }
+      ]
+    }
+  ]
+}
