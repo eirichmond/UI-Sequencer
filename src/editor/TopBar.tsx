@@ -20,8 +20,9 @@ export const TopBar: React.FC<{
   valid: boolean;
   onRun: () => void;
   onExport: () => void;
+  onGenerate: () => void;
   onError: (message: string) => void;
-}> = ({ valid, onRun, onExport, onError }) => {
+}> = ({ valid, onRun, onExport, onGenerate, onError }) => {
   const { project, fileId, dirty, past, future, undo, redo, setProject, markSaved, library } = useEditor();
   const [files, setFiles] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
@@ -175,6 +176,9 @@ export const TopBar: React.FC<{
           </button>
           <button className={btn} onClick={openSaveAs} disabled={!valid || saving}>
             Save as…
+          </button>
+          <button className={btn} onClick={onGenerate} disabled={!project} title="Describe a clip and let Claude write it">
+            Generate…
           </button>
           <button className={btn} onClick={onRun} title="Restart the preview from the first frame and play">
             Run

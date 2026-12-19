@@ -6,3 +6,6 @@ out
 
 # Sync drops from Claude (safe to delete)
 _to_delete/
+
+# Local AI settings (may hold an API key)
+*.local.json

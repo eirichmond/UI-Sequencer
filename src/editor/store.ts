@@ -30,6 +30,8 @@ type EditorState = {
   updateSequence: (id: string, patch: Partial<Sequence>) => void;
   selectSequence: (id: string) => void;
   addSequence: (seq: Sequence) => void;
+  /** Adds several after the selected one, in order, as one undo step. */
+  addSequences: (seqs: Sequence[]) => void;
   duplicateSequence: (id: string) => void;
   removeSequence: (id: string) => void;
   moveSequence: (id: string, to: number) => void;
@@ -162,6 +164,17 @@ export const useEditor = create<EditorState>((set) => ({
           }
         : s,
     ),
+  addSequences: (seqs) =>
+    set((s) => {
+      if (!s.project || !seqs.length) return s;
+      let project = s.project;
+      let after = s.selectedSequenceId ?? undefined;
+      for (const seq of seqs) {
+        project = insertSequence(project, seq, after);
+        after = seq.id;
+      }
+      return { ...withProject(s, project), selectedSequenceId: seqs[0].id, selectedActionId: null };
+    }),
   duplicateSequence: (id) =>
     set((s) => {
       if (!s.project) return s;

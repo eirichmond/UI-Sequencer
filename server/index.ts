@@ -9,6 +9,7 @@ import { projectSchema } from '../src/schema/project';
 import type { ExportEvent, ExportRequest } from '../src/lib/export';
 import { BROWSER_EXECUTABLE, OUT_DIR, ROOT, runExport } from './render';
 import { LibraryError, loadLibrary, saveScreenshotApp } from './library';
+import { AiError, aiStatus, generateSequences, updateAiSettings } from './ai';
 
 const PORT = Number(process.env.RENDER_SERVER_PORT ?? 3101);
 const PROJECTS_DIR = path.join(ROOT, 'projects');
@@ -74,6 +75,29 @@ app.put('/api/screenshot-apps/:id', async (req, res) => {
     if (err instanceof LibraryError) return void res.status(422).json({ error: err.message });
     throw err;
   }
+});
+
+// ---- Generate sequences with Claude ---------------------------------------
+
+const aiFail = (res: express.Response, err: unknown) => {
+  if (err instanceof AiError) return void res.status(err.status).json({ error: err.message });
+  console.error(err);
+  res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+};
+
+app.get('/api/ai/settings', async (_req, res) => {
+  aiStatus().then((s) => res.json(s), (err: unknown) => aiFail(res, err));
+});
+
+app.put('/api/ai/settings', async (req, res) => {
+  updateAiSettings(req.body ?? {}).then((s) => res.json(s), (err: unknown) => aiFail(res, err));
+});
+
+app.post('/api/ai/generate', async (req, res) => {
+  generateSequences(String(req.body?.prompt ?? ''), req.body?.project).then(
+    (r) => res.json(r),
+    (err: unknown) => aiFail(res, err),
+  );
 });
 
 // ---- Rendering ------------------------------------------------------------

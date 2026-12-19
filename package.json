@@ -15,6 +15,7 @@
     "verify:match": "tsx scripts/verify-match.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.23.0",
     "@remotion/fonts": "4.0.550",
     "@remotion/player": "4.0.550",
     "cors": "^2.8.6",
