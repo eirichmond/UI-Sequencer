@@ -19,7 +19,15 @@ export type TextStyle = {
   font?: 'inter' | 'mono';
   /** false: lines only break at newlines (code, terminals). Default true. */
   wrap?: boolean;
+  /** Draw every character as a dot (password fields). The caret follows the dots. */
+  mask?: boolean;
 };
+
+export const MASK_CHAR = '\u2022';
+
+/** The text as drawn: masked fields show one dot per character. */
+export const shownText = (text: string, style: TextStyle) =>
+  style.mask ? Array.from(text, (ch) => (ch === '\n' ? ch : MASK_CHAR)).join('') : text;
 
 export const MONO_FONT = 'JetBrains Mono';
 
@@ -148,6 +156,10 @@ export const textBoxView = (
   box: { w: number; h: number },
   caretIndex = text.length,
 ): TextBoxView => {
+  if (style.mask) {
+    caretIndex = shownText(text.slice(0, caretIndex), style).length;
+    text = shownText(text, style);
+  }
   const lines = layoutText(text, style, box.w);
   const { line, x } = caretInLines(lines, caretIndex, style);
   const visible = Math.max(1, Math.floor(box.h / style.lineHeight));

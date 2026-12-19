@@ -64,3 +64,16 @@ describe('caret', () => {
     expect(three.caret.y + three.caret.height).toBeLessThanOrEqual(56);
   });
 });
+
+describe('masked text', () => {
+  const masked: TextStyle = { ...style, mask: true, wrap: false };
+  it('draws one dot per character and puts the caret after the dots', () => {
+    const view = textBoxView('hunter2', masked, { w: 400, h: 28 });
+    expect(view.lines[0].text).toBe('\u2022'.repeat(7));
+    expect(view.caret.x).toBeCloseTo(textWidth('\u2022'.repeat(7), style), 6);
+    expect(view.caret.x).not.toBeCloseTo(textWidth('hunter2', style), 1);
+  });
+  it('maps a caret index inside the text', () => {
+    expect(textBoxView('abcd', masked, { w: 400, h: 28 }, 2).caret.x).toBeCloseTo(textWidth('\u2022\u2022', style), 6);
+  });
+});

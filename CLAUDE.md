@@ -72,7 +72,7 @@ These come from the brief. Lint enforces some of them, and the rest are on you.
 projects/*.json          projects (validated by src/schema/project.ts)
 src/schema/              Zod schema: Project, Sequence, Action, CameraMove
 src/registry/types.ts    AppModule, GestureModule, AppState, SceneState contracts
-src/registry/apps/       one folder per Perfect app + screenshot/ (Simple apps)
+src/registry/apps/       one folder per Perfect app + screenshot/ (Simple apps); browser/ is the shared web-page window
 src/registry/gestures/   one folder per gesture; testing.ts has test helpers
 src/engine/              timeline (weights, minimum durations), stateAtFrame
 src/camera/              camera maths and the pre-computed path

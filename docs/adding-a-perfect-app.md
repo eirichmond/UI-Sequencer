@@ -236,3 +236,23 @@ npm run verify:match -- projects/<your-project>.json <sequence index>
 It compares preview frames, renderer frames and the MP4, and fails if they
 differ. Add a small test for anything with logic in it (the email app tests its
 compose window; the spreadsheet tests its formulas and selection).
+
+## Web pages in the browser
+
+The `browser`, `wp-login` and `wp-plugins` apps share one browser window
+(`src/registry/apps/browser/chrome.ts` and `BrowserFrame.tsx`): tabs, an
+address bar you can type into, and the page underneath. To add another web
+page, make an app the same way as above, but:
+
+- extend `browserChromeSchema` for its settings and spread `chromeDefaults`
+  into `defaultProps`;
+- return `frameless: true`, `appName: props.browserName` and the targets and
+  text styles from `chromeTargets()` in its layout, and lay the page out from
+  `pageRect()`;
+- draw it inside `<BrowserFrame>`, placing things with `pageLocal()` (not
+  `toLocal()`, which assumes a title bar);
+- add `...chromeTargetDefs` to its targets and put `props.url` into
+  `inputs.addressBar` in `initialState`.
+
+Password fields use a text style with `mask: true`: the text is drawn as dots
+and the caret follows the dots.
