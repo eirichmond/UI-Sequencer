@@ -1,5 +1,6 @@
 import { projectSchema, type Project } from '../schema/project';
 import type { ExportEvent, ExportRequest } from '../lib/export';
+import type { AiBackend, AiStatus, GenerateResult } from '../ai/types';
 import type { ScreenshotAppDef, ScreenshotLibrary } from '../registry/apps/screenshot/schema';
 
 const json = async <T>(res: Response): Promise<T> => {
@@ -47,6 +48,20 @@ export const api = {
     };
     return () => es.close();
   },
+  aiStatus: () => fetch('/api/ai/settings').then((r) => json<AiStatus>(r)),
+  /** `apiKey: ''` removes the saved key. The key goes to the local server only. */
+  updateAi: (patch: { backend?: AiBackend; apiKey?: string }) =>
+    fetch('/api/ai/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+    }).then((r) => json<AiStatus>(r)),
+  generate: (prompt: string, project: Project | null) =>
+    fetch('/api/ai/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, project }),
+    }).then((r) => json<GenerateResult>(r)),
   reveal: (path: string) =>
     fetch('/api/reveal', {
       method: 'POST',

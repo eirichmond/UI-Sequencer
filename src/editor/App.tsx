@@ -7,6 +7,7 @@ import { Panel, type Issues } from './Panel';
 import { ExportDialog } from './ExportDialog';
 import { HotspotEditor } from './hotspots/HotspotEditor';
 import { TopBar } from './TopBar';
+import { GenerateDialog } from './GenerateDialog';
 
 const issuesOf = (project: Project): { valid: boolean; issues: Issues } => {
   const r = projectSchema.safeParse(project);
@@ -24,6 +25,7 @@ export const App: React.FC = () => {
   const { project, previewMode } = state;
   const [error, setError] = useState('');
   const [exportOpen, setExportOpen] = useState(false);
+  const [generateOpen, setGenerateOpen] = useState(false);
   const [runToken, setRunToken] = useState(0);
 
   useEffect(() => {
@@ -49,6 +51,7 @@ export const App: React.FC = () => {
         valid={valid}
         onRun={() => setRunToken((t) => t + 1)}
         onExport={() => setExportOpen(true)}
+        onGenerate={() => setGenerateOpen(true)}
         onError={setError}
       />
       {error ? <div className="bg-rose-950 px-4 py-2 text-sm text-rose-200">{error}</div> : null}
@@ -73,6 +76,7 @@ export const App: React.FC = () => {
         </aside>
       </main>
       {state.hotspotEditor ? <HotspotEditor key={state.hotspotEditor.appId ?? 'new'} /> : null}
+      {generateOpen ? <GenerateDialog onClose={() => setGenerateOpen(false)} /> : null}
       {exportOpen && project ? (
         <ExportDialog
           project={project}

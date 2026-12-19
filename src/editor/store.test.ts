@@ -33,6 +33,18 @@ describe('undo and redo', () => {
     expect(st().past).toHaveLength(2);
   });
 
+  it('adds generated sequences after the selected one, in order, as one step', () => {
+    st().selectSequence(demo.sequences[0].id);
+    const a = { ...demo.sequences[1], id: 'gen-a' };
+    const b = { ...demo.sequences[2], id: 'gen-b' };
+    st().addSequences([a, b]);
+    expect(st().project?.sequences.map((s) => s.id)).toEqual([demo.sequences[0].id, 'gen-a', 'gen-b', demo.sequences[1].id, demo.sequences[2].id]);
+    expect(st().selectedSequenceId).toBe('gen-a');
+    expect(st().past).toHaveLength(1);
+    st().undo();
+    expect(st().project?.sequences).toHaveLength(3);
+  });
+
   it('keeps structural edits as separate steps and fixes the selection', () => {
     const id = demo.sequences[2].id;
     st().selectSequence(id);

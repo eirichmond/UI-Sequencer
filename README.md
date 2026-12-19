@@ -62,6 +62,32 @@ In the editor:
   anything that will look soft at the chosen resolution or actions that will be
   squashed. Esc closes it.
 
+## Generate sequences from a description
+
+**Generate…** in the top bar opens a box where you describe a clip ("In Parley,
+dark style: ask how to register a custom post type and show a short reply").
+Claude writes the sequence, the render server checks it (schema, app, style,
+targets, gesture props, and that the duration fits the actions) and sends any
+problems back to Claude to fix, up to three tries. Valid sequences are added
+after the selected one as a single undo step.
+
+Two ways to reach Claude, chosen under **Settings** in that box:
+
+- **Claude Code on this Mac (default).** The server runs your installed
+  `claude` CLI headless (`claude -p`, no tools, in an empty temp folder), so it
+  uses the Claude plan Claude Code is signed in with. Install Claude Code and
+  run `claude` once to sign in. The app never handles your Claude login. If
+  `claude` isn't on the server's PATH, start it with `CLAUDE_CLI_PATH=/path/to/claude`.
+  `ANTHROPIC_API_KEY` is removed from the CLI's environment so it always uses
+  your plan.
+- **Claude API.** Uses an Anthropic API key, from `ANTHROPIC_API_KEY` or saved
+  in the box. A saved key lives in `ai-settings.local.json` in the repo root
+  (git-ignored, readable only by you) and never goes back to the browser.
+  Model: `claude-opus-5-5`, or set `AI_MODEL`.
+
+The prompt is built from the app and gesture registries (`src/ai/`), so new
+apps, Simple apps and gestures are offered to Claude without any changes here.
+
 ## Other commands
 
 | Command | What it does |
